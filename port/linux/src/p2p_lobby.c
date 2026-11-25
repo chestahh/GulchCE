@@ -836,13 +836,23 @@ of about now. Another version's is not (a newer one's host counted:
 newer_heard), nor one outside its time window. Its header is not verified
 yet, so a forged one can only keep its own listing out; the queue's checks,
 the signature's included, still decide what is shown. */
+/* whether a listed game's network version is one this build joins: its own,
+or another's whose layout it plays (network_legacy.c) */
+static int listing_version_joined(const struct listing *listing)
+{
+	extern unsigned char network_legacy_joinable(unsigned version);
+
+	return listing->version == HALO_PORT_NETWORK_VERSION ||
+		network_legacy_joinable((unsigned)listing->version);
+}
+
 static int listing_wanted(const unsigned char *payload, int size, int retained, const unsigned char *key_hash)
 {
 	struct listing listing;
 
 	if (!listing_read(payload, size, &listing))
 		return 0;
-	if (listing.version != HALO_PORT_NETWORK_VERSION)
+	if (!listing_version_joined(&listing))
 	{
 		if (listing.version > HALO_PORT_NETWORK_VERSION && !(listing.flags & _listing_closed))
 			newer_heard(key_hash);
@@ -873,7 +883,7 @@ static void update_browsing(void)
 		/* (listing_wanted let it in; its key and its time are checked
 		again here, where its signature is: the time it was queued at may
 		have run out) */
-		if (!listing_read(queued.payload, queued.size, &listing) || listing.version != HALO_PORT_NETWORK_VERSION ||
+		if (!listing_read(queued.payload, queued.size, &listing) || !listing_version_joined(&listing) ||
 			!signing_key_hash(listing.key, key_hash) || memcmp(key_hash, queued.key_hash, P2P_KEY_HASH_SIZE) ||
 			!listing_current(&listing, queued.retained))
 		{

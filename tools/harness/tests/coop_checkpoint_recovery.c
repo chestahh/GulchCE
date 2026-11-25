@@ -208,6 +208,8 @@ static boolean tag_index_is_group(long index,long group) {
 }
 static int game_connection(void) {return client?_game_connection_network_client:_game_connection_network_server;}
 static int network_connection_last_read_was_unreliable(void) {return 0;}
+/* network_legacy.c's: a host of this build's own version, with its epoch */
+static boolean network_legacy_host_without_epoch(void) {return FALSE;}
 /* Explicit fake reset boundary; the real network_objects_reverted reset is
    exercised separately with its ownership and transient histories. */
 static void distributed_restore_checkpoint(void) {

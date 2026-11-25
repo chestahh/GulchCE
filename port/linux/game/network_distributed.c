@@ -98,6 +98,7 @@ machine (their datum identifiers need not be).
 #include "latency_meter.h"
 #include "profile_sections.h"
 #include "server_director.h"
+#include "network_legacy.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -3955,7 +3956,9 @@ static void distributed_client_send_inputs(
 			continue;
 		input->player_index = distributed_player_to_byte(player_index);
 		input->structure_bsp_index = (byte)global_structure_bsp_index_get();
-		input->coop_no_friendly_fire = network_coop_active() && !network_coop_own_friendly_fire();
+		/* (port: a host before 32 has padding there: network_legacy.c) */
+		input->coop_no_friendly_fire = network_coop_active() && !network_coop_own_friendly_fire() &&
+			network_legacy_host_takes_input_coop_byte();
 		input->host_time = distributed_host_time;
 		count++;
 	}
@@ -6005,6 +6008,14 @@ static boolean distributed_message_epoch_valid(
 			machine_index >= 0 && machine_index < HALO_PORT_MAXIMUM_NETWORK_MACHINES &&
 			distributed_handling_stream_message && !distributed_handling_batch &&
 			size == sizeof(*header) && header->count <= 1;
+	/* port: a host before 42 has no epoch: its one world's, which its
+	messages are given (network_legacy.c), is this machine's from the start,
+	and synchronized, there being no snapshot to wait for */
+	if (game_connection() == _game_connection_network_client && network_legacy_host_without_epoch())
+	{
+		distributed_checkpoint_epoch = header->checkpoint_epoch;
+		distributed_checkpoint_synchronized = TRUE;
+	}
 	if (distributed_checkpoint_epoch == 0 || header->checkpoint_epoch != distributed_checkpoint_epoch)
 		return FALSE;
 	if (game_connection() == _game_connection_network_client)
