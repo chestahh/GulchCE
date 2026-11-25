@@ -107,6 +107,9 @@ static int accept(void) {if(banned)return 0;accepted++;return 1;}
 #define network_chat_name_blocked(...) name_blocked
 #define network_game_server_refuse_with(...) ((void)0)
 #define network_event(...) ((void)0)
+#define network_delta_host_mark_join(n,c,m) (*(m)=FALSE)
+#define network_delta_host_machine_accepted(...) ((void)0)
+#define network_delta_host_holds(i) 0
 ''' + join + r'''
 static void reset(void) {
  state=0;late=joined=banned=accepted=name_blocked=0;
