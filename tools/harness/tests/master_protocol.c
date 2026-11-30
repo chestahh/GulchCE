@@ -16,6 +16,12 @@ answers, and its answer to a master's probe and the probes' limits
 
 #include "harness.h"
 
+#ifdef _WIN32
+#define strdup _strdup
+#define setenv(name, value, overwrite) _putenv_s(name, value)
+#define unsetenv(name) _putenv_s(name, "")
+#endif
+
 #include <ctype.h>
 #include <stdint.h>
 
