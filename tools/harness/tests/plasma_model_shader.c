@@ -66,8 +66,9 @@ int main(int argc, char **argv)
 #ifndef HALO_GLES
 		xgpu_reversed_depth = reversed;
 #endif
-		shader = nv2a_vertex_shader_to_glsl(programs[i], lengths[i], packed ? 2 : 0, 0,
+		shader = nv2a_vertex_shader_to_glsl(programs[i], lengths[i], packed ? 2 : 0, packed ? 4 : 0,
 			per_pixel && model ? &lighting : NULL, enabled);
+		CHECK((strstr(shader, "v2 = v2_in.bgra;") != NULL) == packed, "only stream colours swizzle");
 		CHECK((strstr(shader, "position.z += depth_bias * position.w") != NULL) == xgpu_reversed_depth,
 			"depth bias follows the desktop depth mode in program %u", i);
 		if (point && enabled)

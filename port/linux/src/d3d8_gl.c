@@ -7252,6 +7252,44 @@ static void stream_reserve(unsigned long size)
 
 static unsigned long stream_upload(const void *data, unsigned long size);
 
+#ifdef HALO_GLES
+/* stream_upload, at a multiple of alignment into the buffer */
+static unsigned long stream_upload_aligned(const void *data, unsigned long size, unsigned long alignment)
+{
+	stream_reserve(((size + 15) & ~15UL) + alignment);
+	device.stream_offset += (alignment - device.stream_offset % alignment) % alignment;
+	return stream_upload(data, size);
+}
+#endif
+
+static unsigned long stream_upload(const void *data, unsigned long size)
+{
+	unsigned long offset;
+	/* (as index_upload: the vertices' own bytes, in room rounded up to 16) */
+	unsigned long length = size;
+
+	size = (size + 15) & ~15UL;
+	stream_reserve(size);
+	offset = device.stream_offset;
+	state_array_buffer(device.stream_buffer);
+#ifdef HALO_WEB
+	host_gl_buffer_write(GL_ARRAY_BUFFER, (unsigned int)offset, (unsigned int)length, data);
+#elif defined(HALO_GLES)
+	/* (into a pooled buffer that no queued draw reads, web_chunk_get) */
+	if (stream_uses_chunks())
+		glBufferSubData(GL_ARRAY_BUFFER, (GLintptr)offset, (GLsizeiptr)length, data);
+	else
+		host_gl_buffer_write(GL_ARRAY_BUFFER, (unsigned int)offset, (unsigned int)length, data);
+#else
+	buffer_upload(GL_ARRAY_BUFFER, offset, length, data);
+#endif
+#ifdef HALO_GLES
+	device.stream_serial = device.draw_serial;
+#endif
+	device.stream_offset += size;
+	return offset;
+}
+
 #ifdef HALO_WINDOWS
 struct bsp_light_indices
 {
