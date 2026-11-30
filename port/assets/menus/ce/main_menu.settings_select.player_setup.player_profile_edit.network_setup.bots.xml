@@ -136,7 +136,7 @@
 		<string text="Allow bots in a network lobby.\nPress OK to apply before starting."/>
 		<string text="Set bot aim, reactions and awareness."/>
 		<string text="Balance teams, or put bots on the\nother team from the first human."/>
-		<string text="Add tactics and CTF/King goals.\nTakes effect when loading a map."/>
+		<string text="Add tactics and goals for CTF and King.\nTakes effect when loading a map."/>
 		<string text="Enhanced bots can drive vehicles\nand use turrets. Off by default."/>
 		<string text="Let enhanced bots take other routes.\nDirect keeps the original routes."/>
 		<string text="Run path searches in the background.\nOff by default. Applies next map."/>
