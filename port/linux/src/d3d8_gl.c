@@ -1743,7 +1743,7 @@ int render_prepare_texture(void const *header)
 #ifndef HALO_GLES
 	struct xgpu_texture_description description;
 	GLenum target;
-	if (device.gl_ready) return xgpu_texture_get(header, NULL, &target, &description) != 0;
+	if (device.gl_ready) return xgpu_texture_get(header, NULL, 0, &target, &description) != 0;
 #else
 	(void)header;
 #endif
@@ -5683,10 +5683,12 @@ static void bind_textures(struct nv2a_pixel_shader_key *key, float texture_scale
 			}
 			else
 			{
-				const D3DCOLOR *palette = device.palettes[stage] && device.palettes[stage]->Data ?
-					(const D3DCOLOR *)PLATFORM_PHYSICAL_TO_VIRTUAL(device.palettes[stage]->Data) : NULL;
+				const D3DPalette *bound_palette = device.palettes[stage];
+				const D3DCOLOR *palette = bound_palette && bound_palette->Data ?
+					(const D3DCOLOR *)PLATFORM_PHYSICAL_TO_VIRTUAL(bound_palette->Data) : NULL;
 
-				gl_texture = xgpu_texture_get((const DWORD *)texture, palette, &gl_target, &description);
+				gl_texture = xgpu_texture_get((const DWORD *)texture, palette,
+					palette ? bound_palette->Lock : 0, &gl_target, &description);
 				if (description.linear)
 				{
 					texture_scale[stage][0] = 1.0f / (float)description.width;

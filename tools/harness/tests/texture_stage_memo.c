@@ -83,7 +83,7 @@ static void xgpu_texture_describe(DWORD format, DWORD size, struct xgpu_texture_
 }
 
 /* a texture each of the header's words gives one of its own */
-static GLuint xgpu_texture_get(const DWORD *resource, const void *palette, GLenum *target,
+static GLuint xgpu_texture_get(const DWORD *resource, const void *palette, unsigned long generation, GLenum *target,
 	struct xgpu_texture_description *description)
 {
 	lookups++;
@@ -148,7 +148,7 @@ static void check_stage(int stage)
 	struct xgpu_texture_description description;
 	GLenum target;
 	unsigned long counted = lookups;
-	GLuint texture = xgpu_texture_get((const DWORD *)device.textures[stage], NULL, &target, &description);
+	GLuint texture = xgpu_texture_get((const DWORD *)device.textures[stage], NULL, 0, &target, &description);
 
 	lookups = counted;
 	CHECK(gl_state.textures[stage][texture_slot(target)] == texture, "stage %d bound %u, not %u", stage,

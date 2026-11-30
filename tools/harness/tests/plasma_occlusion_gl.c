@@ -61,7 +61,7 @@ static void glUniform2f(GLint location,float a,float b)
 static int requests[2];
 static void *plasma_occlusion_model_texture(int slot,float transform[4])
 { int i; requests[slot]++; for(i=0;i<4;i++) transform[i]=(float)i; return selected&(1<<slot) ? &resources[slot] : NULL; }
-static GLuint xgpu_texture_get(const DWORD *resource,void *unused,GLenum *target,struct xgpu_texture_description *description)
+static GLuint xgpu_texture_get(const DWORD *resource,void *unused,unsigned long generation, GLenum *target,struct xgpu_texture_description *description)
 { GLuint texture=11+(resource==&resources[1]);fetches++;glBindTexture(GL_TEXTURE_3D,texture);return texture; }
 #include "under_test.inc"
 int main(int argc,char **argv)
