@@ -28,20 +28,20 @@ def sha_tool(tmp_path_factory):
     work = tmp_path_factory.mktemp("mcc-sha256")
     source = work / "test.c"
     source.write_text(r'''
-#include "mcc_sha256.h"
+#include "../src/sha256.h"
 #include <stdio.h>
 #include <stdlib.h>
 int main(int argc,char **argv) {
- struct mcc_sha256 hash;unsigned char data[32768],digest[32];size_t count;unsigned i;
+ struct sha256 hash;unsigned char data[32768],digest[32];size_t count;unsigned i;
  FILE *f;if(argc!=3)return 2;f=fopen(argv[1],"rb");if(!f)return 3;
  count=(size_t)atoi(argv[2]);if(!count || count>sizeof(data))return 4;
- mcc_sha256_begin(&hash);
- while((i=(unsigned)fread(data,1,count,f))!=0)mcc_sha256_add(&hash,data,(int)i);
- if(ferror(f))return 5;fclose(f);mcc_sha256_end(&hash,digest);
+ sha256_begin(&hash);
+ while((i=(unsigned)fread(data,1,count,f))!=0)sha256_add(&hash,data,(int)i);
+ if(ferror(f))return 5;fclose(f);sha256_end(&hash,digest);
  for(i=0;i<32;i++)printf("%02x",digest[i]);return 0;
 }
 ''')
-    return compile_tool(work, [source, ROOT / "port/linux/game/mcc_sha256.c"])
+    return compile_tool(work, [source, ROOT / "port/linux/src/sha256.c"])
 
 
 @pytest.mark.parametrize("data", [b"", b"abc", b"a" * 55, b"a" * 56, b"a" * 64,
