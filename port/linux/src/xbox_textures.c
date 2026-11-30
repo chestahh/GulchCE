@@ -1654,7 +1654,7 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, unsigned
 		if (recent_textures[recent].watch_serial == watch_serial)
 		{
 			entry->last_used_frame = texture_frame;
-			return texture_entry_given(entry, FALSE, FALSE, target, description);
+			return texture_entry_given(entry, palettized, FALSE, target, description);
 		}
 	}
 
