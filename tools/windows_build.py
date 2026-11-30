@@ -310,7 +310,7 @@ def generate_windows_build(n: Writer, sln: Any) -> None:
     n.variable("windows_rc", windows_rc(cc))
     n.rule(
         name="windows_rc",
-        command=f"$windows_rc /no-preprocess /I {_quote(PORT_DIR)} /FO $out $in",
+        command=f"$windows_rc /no-preprocess /I {quote_path(PORT_DIR)} /FO $out $in",
         description="WINDOWS RC $out",
     )
     resources = BUILD / "halo.res"
