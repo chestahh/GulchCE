@@ -19,6 +19,7 @@ struct framebuffer_entry
 {
     struct framebuffer_entry *next;
     GLuint color, depth, framebuffer;
+    unsigned long color_level;
     BOOL renderbuffers;
 };
 static struct framebuffer_entry *framebuffers;

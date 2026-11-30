@@ -2517,6 +2517,7 @@ each draw asks again for the same two (bind_targets) */
 static struct
 {
 	DWORD data, format, size;
+	DWORD parent_data, parent_format, parent_size;
 	long screen_width;
 	float scale[2];
 	struct render_target_entry *entry;
@@ -2532,6 +2533,9 @@ static struct render_target_entry *render_target_remember(const D3DSurface *surf
 	recent_render_targets[slot].data = surface->Data;
 	recent_render_targets[slot].format = surface->Format;
 	recent_render_targets[slot].size = surface->Size;
+	recent_render_targets[slot].parent_data = surface->Parent ? surface->Parent->Data : 0;
+	recent_render_targets[slot].parent_format = surface->Parent ? surface->Parent->Format : 0;
+	recent_render_targets[slot].parent_size = surface->Parent ? surface->Parent->Size : 0;
 	recent_render_targets[slot].screen_width = screen;
 	recent_render_targets[slot].scale[0] = screen_scale[0];
 	recent_render_targets[slot].scale[1] = screen_scale[1];
@@ -2629,6 +2633,9 @@ static struct render_target_entry *render_target_get_level(const D3DSurface *sur
 	{
 		if (recent_render_targets[slot].entry && recent_render_targets[slot].data == surface->Data &&
 			recent_render_targets[slot].format == surface->Format && recent_render_targets[slot].size == surface->Size &&
+			recent_render_targets[slot].parent_data == (surface->Parent ? surface->Parent->Data : 0) &&
+			recent_render_targets[slot].parent_format == (surface->Parent ? surface->Parent->Format : 0) &&
+			recent_render_targets[slot].parent_size == (surface->Parent ? surface->Parent->Size : 0) &&
 			recent_render_targets[slot].screen_width == screen && recent_render_targets[slot].scale[0] == screen_scale[0] &&
 			recent_render_targets[slot].scale[1] == screen_scale[1] &&
 			(recent_render_targets[slot].entry->kind != _render_target_shadow_map ||
