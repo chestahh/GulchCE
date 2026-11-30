@@ -17,6 +17,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import function, structure
+from harness.bitmap import swizzlers
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,10 +36,10 @@ def media_tool(tmp_path_factory):
     declarations = "\n".join(structure(audio, name) for name in ["mcc_audio_storage", "mcc_audio_tags", "mcc_pcm"])
     codec = (ROOT / "port/linux/src/xbox_adpcm.h").read_text()
     functions = "\n".join(function(audio, name) for name in ["mcc_pcm_sample", "mcc_resampled", "mcc_audio_reserve", "mcc_audio_store", "mcc_audio_tag_storage", "mcc_audio_contains"])
-    functions += "\n" + function(native_swizzle, "rasterizer_xbox_bitmap_get_max_mipmap_count")
+    functions += "\n" + swizzlers(native_swizzle) + "\n" + function(native_swizzle, "rasterizer_xbox_bitmap_get_max_mipmap_count")
     functions += "\n" + function(native_bitmap, "bitmap_2d_address")
     functions += "\n" + "\n".join(function(bitmap, name) for name in ["mcc_bitmap_bytes", "mcc_pixel",
-        "mcc_channels", "mcc_bitmap_decode", "mcc_morton_axis", "mcc_bitmap_pack"])
+        "mcc_channels", "mcc_bitmap_decode", "mcc_bitmap_pack"])
     functions += "\n" + function(hud, "mcc_hud_offset")
     functions += "\n" + function(hud, "mcc_hud_scale")
     functions += "\n" + function(hud, "mcc_hud_score_text")
@@ -170,15 +171,18 @@ int main(int argc,char **argv) {
         bitmap.width=4;bitmap.height=4;bitmap.depth=1;bitmap.format=1;
         for(i=0;i<48;i++)input[i]=(unsigned char)i;
         memset(packed,0xDD,sizeof(packed));
+        memset(packed+1,0,128);
         if(!mcc_bitmap_pack(&bitmap,input,16,packed+1,128) || !(bitmap.flags&8))return 12;
         for(i=0;i<16;i++)if(packed[1+i]!=order[i])return 13;
         if(packed[0]!=0xDD || packed[129]!=0xDD)return 14;
         bitmap.width=3;bitmap.height=2;bitmap.flags=16;
+        memset(packed+1,0,128);
         if(!mcc_bitmap_pack(&bitmap,input,6,packed+1,128))return 15;
         for(i=0;i<3;i++)if(packed[1+i]!=i || packed[65+i]!=i+3)return 16;
         for(i=4;i<65;i++)if(packed[i])return 17;
         bitmap.type=2;bitmap.width=bitmap.height=2;bitmap.flags=1;bitmap.mipmap_count=1;
         for(f=0;f<6;f++){memset(input+f*4,10+f,4);input[24+f]=(unsigned char)(20+f);}
+        memset(packed+1,0,768);
         if(!mcc_bitmap_pack(&bitmap,input,30,packed+1,768))return 18;
         for(f=0;f<6;f++) {
             for(i=0;i<4;i++)if(packed[1+f*128+i]!=10+faces[f])return 19;
@@ -199,6 +203,7 @@ int main(int argc,char **argv) {
             if(rasterizer_xbox_bitmap_get_max_mipmap_count(&bitmap)!=2)return 32;
             for(i=0;i<source_bytes;i++)input[i]=(unsigned char)(i+1);
             memset(packed,0xDD,sizeof(packed));
+            memset(packed+1,0,allocation);
             if(!mcc_bitmap_pack(&bitmap,input,source_bytes,packed+1,allocation))return 33;
             offset=0;
             for(level=0;level<=4;level++) {

@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import function, structure
+from harness.bitmap import swizzlers
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -161,10 +162,10 @@ static int mcc_bitmap_usages(struct mcc_runtime *r,struct mcc_textures *t) {
     source += "\n" + "\n".join(function(diagnostic, name) for name in [
         "mcc_tag_extension", "mcc_diagnostic_name", "mcc_diagnostic_tag", "mcc_diagnostic_at", "mcc_diagnostic_fail"])
     source += "\n" + function(native, "bitmap_verify")
-    source += "\n" + function(swizzle, "rasterizer_xbox_bitmap_get_max_mipmap_count")
+    source += "\n" + swizzlers(swizzle) + "\n" + function(swizzle, "rasterizer_xbox_bitmap_get_max_mipmap_count")
     source += "\n" + "\n".join(function(bitmap, name) for name in [
         "mcc_bitmap_bytes", "mcc_pixel", "mcc_channels", "mcc_bitmap_decode",
-        "mcc_morton_axis", "mcc_bitmap_pack", "mcc_bitmap_lightmap_flags", "mcc_bitmap_complete_mips",
+        "mcc_bitmap_pack", "mcc_bitmap_lightmap_flags", "mcc_bitmap_complete_mips",
         "mcc_texture_prepare", "mcc_bitmaps_prepare", "mcc_bitmaps_read",
         "mcc_bitmap_valid_texture", "mcc_bitmaps_valid", "mcc_bitmaps_group_valid", "mcc_bitmaps_dispose"])
     source += r'''
