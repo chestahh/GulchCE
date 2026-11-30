@@ -32,11 +32,9 @@ def media_tool(tmp_path_factory):
     native_bitmap = (ROOT / "source/bitmaps/bitmaps.c").read_text()
     native_swizzle = (ROOT / "source/rasterizer/rasterizer_swizzle.c").read_text()
     hud = (ROOT / "port/linux/game/mcc_hud.c").read_text()
-    declarations = "\n".join(structure(audio, name) for name in ["mcc_audio_storage", "mcc_audio_tags", "mcc_pcm", "mcc_ima"])
-    tables = "\n".join(re.search(r"static int const " + name + r"\[.*?\};", audio, re.S).group()
-                       for name in ["mcc_ima_steps", "mcc_ima_changes"])
-    functions = "\n".join(function(audio, name) for name in ["mcc_ima_advance", "mcc_ima_quantize",
-        "mcc_pcm_sample", "mcc_resampled", "mcc_audio_reserve", "mcc_audio_store", "mcc_audio_tag_storage", "mcc_audio_contains"])
+    declarations = "\n".join(structure(audio, name) for name in ["mcc_audio_storage", "mcc_audio_tags", "mcc_pcm"])
+    codec = (ROOT / "port/linux/src/xbox_adpcm.h").read_text()
+    functions = "\n".join(function(audio, name) for name in ["mcc_pcm_sample", "mcc_resampled", "mcc_audio_reserve", "mcc_audio_store", "mcc_audio_tag_storage", "mcc_audio_contains"])
     functions += "\n" + function(native_swizzle, "rasterizer_xbox_bitmap_get_max_mipmap_count")
     functions += "\n" + function(native_bitmap, "bitmap_2d_address")
     functions += "\n" + "\n".join(function(bitmap, name) for name in ["mcc_bitmap_bytes", "mcc_pixel",
@@ -85,7 +83,7 @@ uint32_t global_vector_palette[256];
 #define BCDEC_STATIC
 #define BCDEC_IMPLEMENTATION
 #include "bcdec.h"
-''' + declarations + "\n" + tables + "\n" + functions + r'''
+''' + declarations + "\n" + codec + "\n" + functions + r'''
 int main(int argc,char **argv) {
     if (argc<2) return 2;
     if (!strcmp(argv[1],"audio-limit")) {
@@ -268,7 +266,9 @@ def decode_adpcm(data, channels):
         for channel in range(channels):
             predictor, step, reserved = struct.unpack_from("<hBB", block, channel * 4)
             assert reserved == 0 and 0 <= step <= 88
-            for frame in range(64):
+            samples[channel].append(predictor)
+            assert block[channels * 4 + (7 * channels + channel) * 4 + 3] >> 4 == 0
+            for frame in range(63):
                 packed = block[channels * 4 + (frame // 8 * channels + channel) * 4 + frame % 8 // 2]
                 code = packed >> (frame % 2 * 4) & 15
                 value = steps[step]
