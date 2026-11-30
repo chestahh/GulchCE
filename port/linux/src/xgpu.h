@@ -125,14 +125,15 @@ BOOL nv2a_vertex_shader_lighting(const DWORD *instructions, unsigned long instru
 
 /* GLSL for an NV2A vertex program (the instruction words after the program
 header). Attributes whose bit is set in packed_attribute_mask are fed as
-NORMPACKED3 32-bit integers and unpacked in the shader. With lighting (else
+NORMPACKED3 32-bit integers and unpacked in the shader. color_attribute_mask selects BGRA byte attributes to swizzle. With lighting (else
 NULL), the normal and world position go to the pixel shader too, which
 lights the diffuse color for each pixel (nv2a_pixel_shader_key
 per_pixel_lighting). plasma_model adds optional light falloff/occlusion;
 FALSE emits the original translation. Android always omits the additions.
 Returns a malloc'd string. */
 char *nv2a_vertex_shader_to_glsl(const DWORD *instructions, unsigned long instruction_count,
-	unsigned long packed_attribute_mask, const struct nv2a_vertex_lighting *lighting, BOOL plasma_model);
+	unsigned long packed_attribute_mask, unsigned long color_attribute_mask,
+	const struct nv2a_vertex_lighting *lighting, BOOL plasma_model);
 /* the fixed-function pipeline's vertex shader (the loading screen's draws):
 positions already in clip space. Returns a malloc'd string. */
 char *nv2a_fixed_function_glsl(void);

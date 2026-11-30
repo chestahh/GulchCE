@@ -36,7 +36,7 @@ int main(int argc, char **argv)
 		xgpu_reversed_depth = atoi(argv[2]);
 #endif
 		model = nv2a_vertex_shader_lighting(programs[i], lengths[i], &lighting);
-		shader = nv2a_vertex_shader_to_glsl(programs[i], lengths[i], atoi(argv[5]) ? 2 : 0,
+		shader = nv2a_vertex_shader_to_glsl(programs[i], lengths[i], atoi(argv[5]) ? 2 : 0, 0,
 			model ? &lighting : NULL, atoi(argv[4]));
 		fputs(shader, stdout);
 		free(shader);
@@ -66,7 +66,7 @@ int main(int argc, char **argv)
 #ifndef HALO_GLES
 		xgpu_reversed_depth = reversed;
 #endif
-		shader = nv2a_vertex_shader_to_glsl(programs[i], lengths[i], packed ? 2 : 0,
+		shader = nv2a_vertex_shader_to_glsl(programs[i], lengths[i], packed ? 2 : 0, 0,
 			per_pixel && model ? &lighting : NULL, enabled);
 		CHECK((strstr(shader, "position.z += depth_bias * position.w") != NULL) == xgpu_reversed_depth,
 			"depth bias follows the desktop depth mode in program %u", i);
