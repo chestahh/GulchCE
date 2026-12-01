@@ -3334,11 +3334,7 @@ the system link list does (network_game_join_game_from_server_list) */
 /* the platform layer's (sdl_platform.c) */
 void platform_show_message(char const *title, char const *message);
 
-/* whether this client can join the advertised game: its host's network
-version is this machine's (HALO_PORT_NETWORK_VERSION), and it plays the
-distributed netcode (a host of this version built before the lockstep
-netcode was removed may play that). If not the player is told why (when
-tell), and nothing is joined. */
+/* port: join an advertised session when its protocol and netcode are supported. */
 boolean network_game_client_advertised_game_compatible(
 	struct network_game_client *client,
 	struct network_advertised_game const *game,
@@ -3373,7 +3369,8 @@ void network_game_client_tell_version(
 	unsigned int ours = HALO_PORT_NETWORK_VERSION;
 	char message[600]; /* port: room for the experimental branch's compatibility notice */
 
-	if (theirs == ours)
+	/* port: a supported version can still advertise the old lockstep netcode. */
+	if (!distributed && (HALO_PORT_BASE_VERSION_PLAYS(theirs) || theirs == THIRD_PERSON_PROTOCOL_VERSION))
 	{
 		csprintf(message,
 			"The host is using the lockstep network code, which this version no longer has.\n\n"

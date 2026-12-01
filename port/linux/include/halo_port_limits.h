@@ -59,12 +59,10 @@ protocol version and never see the Xbox game's, or it theirs. */
 
 #define HALO_PORT_NETWORK_GAME_MESSAGE_VERSION 2
 
-/* The native builds' network code has a version of its own (an unsigned
-16-bit number): machines of different versions cannot play together, and a
-client does not join a host of another version, but tells the player which
-is newer (network_client_manager.c). A host advertises it, with its netcode,
-in its game's advertisement's reserved bytes (network_server_message_handler.c),
-which hosts built before there was a version send as zeros: version 0.
+/* A host advertises its session's 16-bit network version and netcode flags
+in the advertisement's reserved bytes (network_server_message_handler.c).
+The client checks the advertised combination before joining. Hosts built
+before versioning send zero in these bytes.
 Raise it with any change to what the machines send each other. */
 /* Version 42 integrates MCC admission/sharing and shared checkpoint, boat,
 clock and scripted-pose agreement. Every map family uses the same version.
