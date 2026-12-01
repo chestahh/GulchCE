@@ -190,7 +190,7 @@ def test_pose_is_captured_and_applied_on_existing_unit_state_path():
 
 def test_turn_in_place_reconciles_only_scripted_orientation(tmp_path):
     source = (ROOT/'port/linux/game/network_distributed.c').read_text()
-    body = function(source, 'distributed_apply_state')
+    body = function(source, 'distributed_apply_state_with_blend') + '\n' + function(source, 'distributed_apply_state')
     run_c(tmp_path, r'''
 #include <assert.h>
 #include <math.h>
