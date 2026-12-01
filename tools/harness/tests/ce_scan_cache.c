@@ -20,6 +20,7 @@ typedef void *HANDLE;
 #define TRUE 1
 #define FALSE 0
 #define NONE (-1)
+#define csmemmove memmove
 #define NUMBEROF(a) ((int)(sizeof(a)/sizeof((a)[0])))
 #define MIN(a,b) ((a)<(b)?(a):(b))
 #define MAXIMUM_FILENAME_LENGTH 255

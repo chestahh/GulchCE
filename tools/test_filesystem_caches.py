@@ -98,12 +98,14 @@ def test_ce_scan_growth_refresh_and_allocation_failure(tmp_path):
     cache = source[source.index("#define IDENTITY_CACHE_SIZE"):source.index("static void custom_edition_maps_forget(")]
     code = "\n".join(structure(source, name) for name in ("custom_edition_map", "custom_edition_maps_globals"))
     code += '\nstatic struct custom_edition_maps_globals custom_edition_maps_globals;\n'
+    table = source.index("} const stock_maps[]")
+    code += source[source.rindex("static struct", 0, table):source.index("};", table) + 2] + "\n"
     code += 'static wchar_t const default_description[] = L"Halo Custom\\r\\nEdition map";\n'
     code += '#define DESCRIPTION_OWN_NAME 1\n#define DESCRIPTION_BASE_NAME 2\n' + cache
     code += "\n".join(function(source, name) for name in (
         "custom_edition_maps_forget", "custom_edition_map_description_read", "custom_edition_map_add",
         "custom_edition_map_compare", "custom_edition_maps_scan_files", "custom_edition_maps_tell_versions_apart",
-        "custom_edition_maps_look_for"))
+        "custom_edition_maps_stock_first", "custom_edition_maps_look_for"))
     (tmp_path / "under_test.inc").write_text(code)
     execute(tmp_path, (ROOT / "tools/harness/tests/ce_scan_cache.c").read_text())
 
