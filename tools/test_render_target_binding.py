@@ -20,9 +20,11 @@ def target_tool(tmp_path_factory):
     (directory / "entry.inc").write_text(structure(source, "render_target_entry"))
     table = source[source.index("#define SHADOW_SLOT_TABLE_SCALES"):source.index(";", source.index("static struct render_target_entry *shadow_slot_table[")) + 1]
     (directory / "shadow_table.inc").write_text(table + function(source, "shadow_slot_table_link"))
+    recent = source[source.index("#define RECENT_RENDER_TARGET_COUNT"):source.index("static struct render_target_entry *render_target_remember")]
+    (directory / "recent.inc").write_text(recent)
     (directory / "under_test.inc").write_text("\n".join(
         function(source, name) for name in
-        ["render_target_bucket", "render_target_remember", "render_target_storage", "render_target_get"]))
+        ["render_target_bucket", "render_target_remember", "render_target_storage", "render_target_get_level", "render_target_get"]))
     (directory / "target.c").write_text(r'''
 #include <assert.h>
 #include <stdlib.h>
@@ -36,13 +38,13 @@ typedef unsigned long DWORD;
 #define SECONDARY_TARGET_WIDTH 320
 #define SECONDARY_TARGET_HEIGHT 240
 #define RENDER_TARGET_BUCKET_COUNT 256
-#define RECENT_RENDER_TARGET_COUNT 4
 enum { GL_TEXTURE_2D=1, GL_TEXTURE_BINDING_2D, GL_TEXTURE_MAX_LEVEL,
     GL_DEPTH24_STENCIL8, GL_DEPTH32F_STENCIL8, GL_RGBA16F, GL_RGBA8,
     GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, GL_FLOAT_32_UNSIGNED_INT_24_8_REV,
     GL_RGBA, GL_HALF_FLOAT, GL_BGRA, GL_UNSIGNED_BYTE };
 enum render_target_kind { _render_target_plain, _render_target_screen, _render_target_shadow_map };
-typedef struct { DWORD Data, Format, Size; unsigned long width,height; BOOL depth; } D3DSurface;
+typedef struct { DWORD Data, Format, Size; } D3DBaseTexture;
+typedef struct { DWORD Data, Format, Size; unsigned long width,height; BOOL depth; D3DBaseTexture *Parent; } D3DSurface;
 struct xgpu_render_target {
     unsigned long data,width,height,gl_width,gl_height;
     BOOL depth; float scale[2]; GLuint texture; GLenum format;
@@ -51,9 +53,7 @@ struct xgpu_render_target {
 #include "shadow_table.inc"
 static struct render_target_entry *render_targets;
 static struct render_target_entry *render_target_buckets[RENDER_TARGET_BUCKET_COUNT];
-static struct { DWORD data,format,size; long screen_width; float scale[2];
-    struct render_target_entry *entry; } recent_render_targets[RECENT_RENDER_TARGET_COUNT];
-static unsigned long recent_render_target_next;
+#include "recent.inc"
 static float screen_scale[2]={1,1};
 static struct { D3DSurface back_buffer,depth_buffer; } device;
 static struct { int active; } hdr;
@@ -69,6 +69,15 @@ static void xgpu_texture_lookups_changed(void) {}
 static int surface_is_shadow_map(const D3DSurface *surface) { return surface->Data == 0x6000; }
 static void surface_dimensions(const D3DSurface *surface,unsigned long *width,unsigned long *height,BOOL *depth)
 { *width=surface->width;*height=surface->height;*depth=surface->depth; }
+static BOOL surface_mip_parent(const D3DSurface *s, unsigned long width, unsigned long height,
+    unsigned long *data, unsigned long *base_width, unsigned long *base_height,
+    unsigned long *levels, unsigned long *level)
+{
+    if (!s->Parent) return FALSE;
+    *data = s->Parent->Data; *base_width = width * 2; *base_height = height * 2;
+    *levels = 2; *level = 1;
+    return TRUE;
+}
 static void glGetIntegerv(GLenum name,GLint *value)
 { assert(name==GL_TEXTURE_BINDING_2D);queries++;*value=(GLint)bindings[active_unit]; }
 static void glGenTextures(int count,GLuint *texture)
@@ -76,11 +85,11 @@ static void glGenTextures(int count,GLuint *texture)
 static void glBindTexture(GLenum target,GLuint texture)
 { assert(target==GL_TEXTURE_2D);binds++;bindings[active_unit]=texture; }
 static void glTexParameteri(GLenum target,GLenum name,GLint value)
-{ assert(target==GL_TEXTURE_2D && name==GL_TEXTURE_MAX_LEVEL && value==0); }
+{ assert(target==GL_TEXTURE_2D && name==GL_TEXTURE_MAX_LEVEL && (value==0 || value==1)); }
 static void glTexImage2D(GLenum target,int level,GLenum format,GLsizei width,GLsizei height,
     int border,GLenum channels,GLenum type,const void *data)
 {
-    assert(target==GL_TEXTURE_2D && !level && width==(GLsizei)expected_dimension && height==(GLsizei)expected_dimension && !border && !data);
+    assert(target==GL_TEXTURE_2D && (level==0 || level==1) && width==(GLsizei)(expected_dimension >> level) && height==(GLsizei)(expected_dimension >> level) && !border && !data);
     assert(bindings[active_unit]>=1000);
     assert((format==GL_RGBA8 && channels==GL_BGRA && type==GL_UNSIGNED_BYTE) ||
         (format==GL_DEPTH24_STENCIL8 && channels==GL_DEPTH_STENCIL && type==GL_UNSIGNED_INT_24_8));
@@ -113,8 +122,8 @@ static void cached(int recent)
     D3DSurface s=surface(0x2000,0);
     struct render_target_entry entry;
     memset(&entry,0,sizeof(entry));entry.target.data=s.Data;entry.target.width=entry.target.height=128;
-    entry.target.scale[0]=entry.target.scale[1]=1;entry.target.texture=99;
-    if(recent)render_target_remember(&s,640,&entry);else *render_target_bucket(s.Data)=&entry;
+    entry.target.scale[0]=entry.target.scale[1]=1;entry.target.texture=99;entry.levels=1;
+    if(recent)render_target_remember(&s,640,&entry,0);else *render_target_bucket(s.Data)=&entry;
     /* Intentional feedback is left for the existing feedback-copy path:
      * lookup itself neither substitutes the input nor queries GL state. */
     assert(render_target_get(&s)==&entry);
@@ -146,6 +155,17 @@ int main(int argc,char **argv)
         assert(entry && entry->in_slot_table && entry->slot==1);
         assert(render_target_get(&s)==entry && creates==1);
         assert(bindings[3]==99 && queries==1 && binds==2);
+    } else if(!strcmp(argv[1],"changed-parent")) {
+        D3DSurface s=surface(0x7000,0);
+        D3DBaseTexture parent={0x5000,2,8};
+        unsigned long level=9;
+        /* The same surface address now denotes a level of another texture. */
+        entry=render_target_get(&s);
+        s.Parent=&parent;
+        expected_dimension=256;
+        next=render_target_get_level(&s,&level);
+        assert(next!=entry && next->target.data==parent.Data && level==1);
+        assert(render_target_get_level(&s,&level)==next && level==1);
     } else if(!strcmp(argv[1],"explicit-bind")) {
         D3DSurface s=surface(0x5000,0);
         entry=render_target_get(&s);
@@ -167,7 +187,7 @@ int main(int argc,char **argv)
 
 
 @pytest.mark.parametrize("case", ["color", "depth", "unbound", "unit-zero", "recent",
-                                 "bucket", "absent", "color-depth", "shadow-slot", "explicit-bind"])
+                                 "bucket", "absent", "color-depth", "shadow-slot", "changed-parent", "explicit-bind"])
 def test_target_allocation_preserves_sample_binding(target_tool, case):
     subprocess.run([str(target_tool), case], check=True, capture_output=True, timeout=10)
 

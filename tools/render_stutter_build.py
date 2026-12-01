@@ -109,10 +109,10 @@ static GLuint texture_entry_result(struct texture_entry *entry,GLenum *target,st
 }
 static GLuint measured_texture_get(''')
     texture += '''
-GLuint xgpu_texture_get(DWORD const *resource,D3DCOLOR const *palette,
+GLuint xgpu_texture_get(DWORD const *resource,D3DCOLOR const *palette,unsigned long generation,
     GLenum *target,struct xgpu_texture_description *description) {
     GLuint result;stutter_begin(5);
-    result=measured_texture_get(resource,palette,target,description);
+    result=measured_texture_get(resource,palette,generation,target,description);
     stutter_end(5);return result;
 }
 '''
@@ -140,10 +140,10 @@ GLuint xgpu_texture_get(DWORD const *resource,D3DCOLOR const *palette,
         texture = (root/'port/linux/src/mcc_texture_bridge.c').read_text()
         texture = 'void stutter_begin(int);void stutter_end(int);\n'+texture.replace('BOOL xgpu_mcc_texture_get(', 'static BOOL measured_mcc_texture_get(')
         texture += '''
-BOOL xgpu_mcc_texture_get(DWORD const *resource,D3DCOLOR const *palette,
+BOOL xgpu_mcc_texture_get(DWORD const *resource,D3DCOLOR const *palette,unsigned long generation,
     GLuint *texture,GLenum *target,struct xgpu_texture_description *description) {
     BOOL result;stutter_begin(4);
-    result=measured_mcc_texture_get(resource,palette,texture,target,description);
+    result=measured_mcc_texture_get(resource,palette,generation,texture,target,description);
     stutter_end(4);return result;
 }
 '''

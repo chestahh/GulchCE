@@ -72,9 +72,10 @@ folder, saved mission identity or network map name is renamed.
    `mcc_menu_metadata_find` refuses ambiguous basenames. The catalog reads each
    package/family once per scan for its labels.
 4. [mcc_preview_image.c](../../port/linux/src/mcc_preview_image.c):
-   `mcc_preview_image_load` uses that metadata; `mcc_preview_png` decodes
-   bounded PNG bytes. `mcc_preview_image_free` releases the platform allocation
-   in its allocating module, rather than through the game's debug allocator.
+   `mcc_preview_image_load` uses that metadata. `mcc_preview_png` passes the
+   preview's file and dimension limits to the shared
+   [PNG decoder](../../port/linux/src/png_decode.h). `mcc_preview_image_free`
+   releases the pixels in the platform module that allocated them.
 5. [posix_mcc_preview.c](../../port/linux/src/posix_mcc_preview.c):
    `posix_mcc_preview_read` performs bounded, regular-file reads below the
    selected root, rejecting relative-path escapes, devices and linked child

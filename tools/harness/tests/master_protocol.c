@@ -16,6 +16,12 @@ answers, and its answer to a master's probe and the probes' limits
 
 #include "harness.h"
 
+#ifdef _WIN32
+#define strdup _strdup
+#define setenv(name, value, overwrite) _putenv_s(name, value)
+#define unsetenv(name) _putenv_s(name, "")
+#endif
+
 #include <ctype.h>
 #include <stdint.h>
 
@@ -39,6 +45,7 @@ answers, and its answer to a master's probe and the probes' limits
 #undef WIPE_BUFFER
 #undef MIN
 
+#include "sha256.inc"
 #include "p2p_crypto.inc"
 #include "server_json.inc"
 

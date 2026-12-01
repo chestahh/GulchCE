@@ -28,7 +28,7 @@
 #endif
 #include <wchar.h>
 #include "mcc_package.h"
-#include "mcc_sha256.h"
+#include "../src/sha256.h"
 #include "mcc_share_session.h"
 #include "mcc_workshop.h"
 #include "mcc_share_metadata.h"
@@ -217,10 +217,10 @@ int DeleteFileA(char const *path) { return remove(path)==0; }
 /* the identity of the package at its paths: the map and its two resource maps, in order */
 static int package_digest(char const *level, unsigned char digest[32])
 {
-    struct mcc_sha256 hash;
+    struct sha256 hash;
     char path[1024];
     unsigned i;
-    mcc_sha256_begin(&hash);
+    sha256_begin(&hash);
     for (i=0;i<3;i++) {
         FILE *f;
         unsigned char block[4096];
@@ -238,10 +238,10 @@ static int package_digest(char const *level, unsigned char digest[32])
             f=fixture_fopen(path,"rb");
         }
         if (!f) { if (i) continue; return 0; }
-        while ((got=fread(block,1,sizeof(block),f))>0) mcc_sha256_add(&hash,block,(int)got);
+        while ((got=fread(block,1,sizeof(block),f))>0) sha256_add(&hash,block,(int)got);
         fclose(f);
     }
-    mcc_sha256_end(&hash,digest);
+    sha256_end(&hash,digest);
     return 1;
 }
 /* The real incremental backend has its own reader/stamp tests. This fixture
@@ -450,12 +450,12 @@ int mcc_share_metadata_plan(char const *root,int campaign,char const *level,
 }
 int mcc_share_metadata_digest(char const *root,int campaign,char const *level,unsigned char digest[32],char reason[128])
 {
-    char path[2048]; FILE *file; struct mcc_sha256 hash; unsigned char bytes[256]; size_t n;
+    char path[2048]; FILE *file; struct sha256 hash; unsigned char bytes[256]; size_t n;
     memset(digest,0,32); snprintf(path,sizeof(path),"%s/ModInfo.json",root); file=fopen(path,"rb");
     if (!file) return 1;
-    mcc_sha256_begin(&hash);
-    while ((n=fread(bytes,1,sizeof(bytes),file))) mcc_sha256_add(&hash,bytes,(int)n);
-    fclose(file); mcc_sha256_end(&hash,digest); return 1;
+    sha256_begin(&hash);
+    while ((n=fread(bytes,1,sizeof(bytes),file))) sha256_add(&hash,bytes,(int)n);
+    fclose(file); sha256_end(&hash,digest); return 1;
 }
 int mcc_share_metadata_validate(char const *root,int campaign,char const *level,
     struct mcc_share_metadata_entry const *received,int count,unsigned char keep[160],char reason[128])

@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import pytest
 from harness import function
-from test_palette_hash_recent import recent_palettes
 ROOT = Path(__file__).resolve().parents[1]
 
 def run_c(tmp_path, code):
@@ -45,7 +44,7 @@ struct xgpu_texture_description {
 };
 static unsigned long texture_lookup_serial = 1;
 static void xgpu_texture_lookups_changed(void) {texture_lookup_serial++;}
-static BOOL xgpu_mcc_texture_get(const DWORD *r,const D3DCOLOR *p,GLuint *t,GLenum *g,struct xgpu_texture_description *d) { return FALSE; }
+static BOOL xgpu_mcc_texture_get(const DWORD *r,const D3DCOLOR *p,unsigned long pg,GLuint *t,GLenum *g,struct xgpu_texture_description *d) { return FALSE; }
 static int android_texture_fixes=1;
 static unsigned long serial=1, generation=1, uploads, next_texture;
 static unsigned long memory_watch_serial(void) { return serial; }
@@ -100,7 +99,6 @@ void android_ce_texture_unbind(const void *r) { unbinds++; }
     code += gpu[gpu.index('struct texture_entry\n'):gpu.index('/* (every bit of the three mixed')]
     for name in ('bucket_index', 'android_ce_texture_gpu_forget', 'texture_entry_pixels_valid'):
         code += function(gpu, name) + '\n'
-    code += recent_palettes(gpu)
     code += r'''
 static GLuint texture_entry_result(struct texture_entry *e,GLenum *t,struct xgpu_texture_description *d) {
  *t=e->target;*d=e->description;return e->texture;
@@ -128,14 +126,14 @@ def test_stable_ce_storage_and_real_gpu_lookup(tmp_path, scenario):
  * Repeated frames must not reload pixels, relocate them, or re-upload them. */
 for(i=0;i<80;i++) {
  headers[i]=android_ce_texture_get(&bitmaps[i],1024*1024,1,read_pixels);CHECK(headers[i]);
- CHECK(xgpu_texture_get(headers[i],NULL,&target,&description)!=0);
+ CHECK(xgpu_texture_get(headers[i],NULL,0,&target,&description)!=0);
 }
 CHECK(reads==80 && uploads==80 && cache_bytes==80UL*1024*1024);
 for(frame=0;frame<120;frame++) {
  android_ce_texture_idle();serial++;generation++;
  for(i=0;i<80;i++) {
   CHECK(android_ce_texture_get(&bitmaps[i],1024*1024,1,read_pixels)==headers[i]);
-  xgpu_texture_get(headers[i],NULL,&target,&description);
+  xgpu_texture_get(headers[i],NULL,0,&target,&description);
  }
 }
 CHECK(reads==80 && uploads==80 && !cache_evictions && !cache_failed && !log_count);
@@ -144,12 +142,12 @@ for(i=0;i<80;i++)CHECK(bitmaps[i].base_address==NULL);
 for(i=0;i<TEXTURE_BUCKET_COUNT;i++)CHECK(texture_buckets[i]==NULL);''',
         'eviction': r'''
 headers[0]=android_ce_texture_get(&bitmaps[0],80UL*1024*1024,1,read_pixels);CHECK(headers[0]);
-xgpu_texture_get(headers[0],NULL,&target,&description);
+xgpu_texture_get(headers[0],NULL,0,&target,&description);
 android_ce_texture_idle();
 headers[1]=android_ce_texture_get(&bitmaps[1],60UL*1024*1024,1,read_pixels);CHECK(headers[1]);
 CHECK(!bitmaps[0].base_address && cache_evictions==1 && unbinds==1 && cache_bytes==60UL*1024*1024);
 CHECK(android_ce_texture_get(&bitmaps[0],1024,0,read_pixels)==NULL);
-xgpu_texture_get(headers[1],NULL,&target,&description);CHECK(uploads==2);
+xgpu_texture_get(headers[1],NULL,0,&target,&description);CHECK(uploads==2);
 android_ce_texture_reset();''',
         'capacity': r'''
 CHECK(android_ce_texture_get(&bitmaps[0],80UL*1024*1024,1,read_pixels));
@@ -162,7 +160,7 @@ android_ce_texture_reset();''',
         'reload': r'''
 for(i=0;i<20;i++) {
  headers[0]=android_ce_texture_get(&bitmaps[0],1024,1,read_pixels);CHECK(headers[0]);
- xgpu_texture_get(headers[0],NULL,&target,&description);CHECK(uploads==(unsigned long)i+1);
+ xgpu_texture_get(headers[0],NULL,0,&target,&description);CHECK(uploads==(unsigned long)i+1);
  android_ce_texture_delete(&bitmaps[0]);
  CHECK(!bitmaps[0].base_address && cache_bytes==0);
  CHECK(!android_ce_texture_pixels(headers[0],&bytes) && bytes==0);
@@ -170,19 +168,22 @@ for(i=0;i<20;i++) {
 CHECK(unbinds==20 && channel_forgets==20);''',
         'bounds': r'''
 headers[0]=android_ce_texture_get(&bitmaps[0],512,1,read_pixels);CHECK(headers[0]);
-xgpu_texture_get(headers[0],NULL,&target,&description);CHECK(uploads==0);
+xgpu_texture_get(headers[0],NULL,0,&target,&description);CHECK(uploads==0);
 /* A matching Data word without the registered header grants no heap access. */
 memcpy(fake,headers[0],sizeof(fake));
-xgpu_texture_get(fake,NULL,&target,&description);CHECK(uploads==0);
+xgpu_texture_get(fake,NULL,0,&target,&description);CHECK(uploads==0);
 android_ce_texture_reset();''',
         'palette': r'''
 headers[0]=android_ce_texture_get(&bitmaps[0],1024,1,read_pixels);CHECK(headers[0]);
 ((DWORD *)headers[0])[3]=11;
-xgpu_texture_get(headers[0],palette,&target,&description);CHECK(uploads==1);
-palette[5]=42;xgpu_texture_get(headers[0],palette,&target,&description);CHECK(uploads==2);
-palette[5]=0;xgpu_texture_get(headers[0],palette,&target,&description);CHECK(uploads==2);
-/* (a palette is not watched: never remembered for a draw's stage) */
-CHECK(!description.direct);
+xgpu_texture_get(headers[0],palette,2,&target,&description);CHECK(uploads==1);
+xgpu_texture_get(headers[0],palette,2,&target,&description);CHECK(uploads==1);
+palette[5]=42;xgpu_texture_get(headers[0],palette,3,&target,&description);CHECK(uploads==2);
+palette[5]=0;xgpu_texture_get(headers[0],palette,2,&target,&description);CHECK(uploads==2);
+xgpu_texture_get(headers[0],NULL,0,&target,&description);CHECK(uploads==3);
+for(i=4;i<=11;i++)xgpu_texture_get(headers[0],palette,(unsigned long)i,&target,&description);
+CHECK(uploads==11);
+xgpu_texture_get(headers[0],palette,11,&target,&description);CHECK(uploads==11);CHECK(!description.direct);
 android_ce_texture_reset();
 for(i=0;i<TEXTURE_BUCKET_COUNT;i++)CHECK(texture_buckets[i]==NULL);''',
         'oom': r'''
@@ -258,7 +259,6 @@ def test_normal_gpu_cache_keeps_write_tracking(tmp_path, platform):
     code += gpu[gpu.index('struct texture_entry\n'):gpu.index('/* (every bit of the three mixed')]
     for name in ('bucket_index', 'texture_entry_pixels_valid'):
         code += function(gpu,name) + '\n'
-    code += recent_palettes(gpu)
     code += r'''
 static GLuint texture_entry_result(struct texture_entry *e,GLenum *t,struct xgpu_texture_description *d) {
  *t=e->target;*d=e->description;return e->texture;
@@ -268,14 +268,14 @@ static GLuint texture_entry_result(struct texture_entry *e,GLenum *t,struct xgpu
 int main(void) {
  DWORD header[5]={0};GLenum target;struct xgpu_texture_description description;
  next_opaque=1;
- xgpu_texture_get(header,NULL,&target,&description);
+ xgpu_texture_get(header,NULL,0,&target,&description);
  if(uploads!=1)return 1;
- xgpu_texture_get(header,NULL,&target,&description);
+ xgpu_texture_get(header,NULL,0,&target,&description);
  if(uploads!=1)return 2;
  /* (its own pixels, found again: as remembered for a draw's stage) */
  if(!description.direct || !description.base_opaque)return 4;
  next_opaque=0;serial++;generation++;
- xgpu_texture_get(header,NULL,&target,&description);
+ xgpu_texture_get(header,NULL,0,&target,&description);
  if(uploads!=2)return 3;
  if(description.base_opaque || texture_lookup_serial==1)return 5;
  return 0;

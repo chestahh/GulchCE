@@ -569,7 +569,7 @@ SCREENS["network_setup/bots"] = {
         ("TEAMS:", "bots.teams", [("EVEN", "even"), ("OPPOSE", "against")],
          "Balance teams, or put bots on the\nother team from the first human.", None),
         ("ENHANCED BOTS:", "bots.enhanced", ON_OFF,
-         "Add tactics and CTF/King goals.\nTakes effect when loading a map.", None),
+         "Add tactics and goals for CTF and King.\nTakes effect when loading a map.", None),
         ("VEHICLES:", "bots.vehicles", ON_OFF,
          "Enhanced bots can drive vehicles\nand use turrets. Off by default.", None),
         ("ROUTES:", "bots.routes", [(s.upper(), s) for s in ("direct", "lanes", "mixed")],

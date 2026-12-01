@@ -95,7 +95,7 @@ static void glCopyImageSubData(GLuint source,GLenum source_target,int sl,int sx,
 static void xgpu_gl_end_external_pass(void) { handoffs++; }
 static unsigned long lookup_serial=7;
 static unsigned long xgpu_texture_lookup_serial(void) { return lookup_serial; }
-static GLuint xgpu_texture_get(const void *p,void *u,GLenum *target,struct xgpu_texture_description *d) { *target=GL_TEXTURE_2D;d->base_opaque=*(const int *)p;return 5; }
+static GLuint xgpu_texture_get(const void *p,void *u,unsigned long generation, GLenum *target,struct xgpu_texture_description *d) { *target=GL_TEXTURE_2D;d->base_opaque=*(const int *)p;return 5; }
 static void glBindTextures(int unit,int n,const GLuint *p) { bound[unit==10]=*p; }
 static int modern_shadows_map(int slot) { return map_slots[slot]; }
 static int xgpu_gl_ready(void) { return 1; }

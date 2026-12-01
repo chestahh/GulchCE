@@ -27,7 +27,6 @@ extern BOOL xgpu_reversed_depth;
 /* OpenGL ES features that are optional (d3d8_gl.c gl_initialize) */
 struct xgpu_capabilities
 {
-	BOOL copy_image;
 	BOOL border_clamp;
 	BOOL anisotropy;
 	BOOL s3tc;
@@ -125,14 +124,15 @@ BOOL nv2a_vertex_shader_lighting(const DWORD *instructions, unsigned long instru
 
 /* GLSL for an NV2A vertex program (the instruction words after the program
 header). Attributes whose bit is set in packed_attribute_mask are fed as
-NORMPACKED3 32-bit integers and unpacked in the shader. With lighting (else
+NORMPACKED3 32-bit integers and unpacked in the shader. color_attribute_mask selects BGRA byte attributes to swizzle. With lighting (else
 NULL), the normal and world position go to the pixel shader too, which
 lights the diffuse color for each pixel (nv2a_pixel_shader_key
 per_pixel_lighting). plasma_model adds optional light falloff/occlusion;
 FALSE emits the original translation. Android always omits the additions.
 Returns a malloc'd string. */
 char *nv2a_vertex_shader_to_glsl(const DWORD *instructions, unsigned long instruction_count,
-	unsigned long packed_attribute_mask, const struct nv2a_vertex_lighting *lighting, BOOL plasma_model);
+	unsigned long packed_attribute_mask, unsigned long color_attribute_mask,
+	const struct nv2a_vertex_lighting *lighting, BOOL plasma_model);
 /* the fixed-function pipeline's vertex shader (the loading screen's draws):
 positions already in clip space. Returns a malloc'd string. */
 char *nv2a_fixed_function_glsl(void);
@@ -261,8 +261,8 @@ unsigned long xgpu_texture_level_pitch(const struct xgpu_texture_description *de
 
 /* the GL texture for an Xbox texture header, uploading or refreshing it
 from guest memory as needed; *target receives GL_TEXTURE_2D etc. */
-GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *target,
-	struct xgpu_texture_description *description);
+GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, unsigned long palette_generation,
+	GLenum *target, struct xgpu_texture_description *description);
 void xgpu_texture_cache_begin_frame(void);
 /* changes whenever a texture lookup might give something other than it
 gave for the same header (xbox_textures.c), as xgpu_texture_lookups_changed
@@ -273,7 +273,7 @@ void xgpu_texture_lookups_changed(void);
 void xgpu_statistics_texture_upload(unsigned long bytes);
 
 /* MCC-owned immutable resources never enter the guest physical texture cache. */
-BOOL xgpu_mcc_texture_get(DWORD const *resource, D3DCOLOR const *palette,
+BOOL xgpu_mcc_texture_get(DWORD const *resource, D3DCOLOR const *palette, unsigned long palette_generation,
 	GLuint *texture, GLenum *target, struct xgpu_texture_description *description);
 BOOL xgpu_mcc_texture_describe(DWORD const *resource, struct xgpu_texture_description *description);
 BOOL xgpu_mcc_texture_upload(GLuint texture, GLenum target,
@@ -308,9 +308,6 @@ struct xgpu_render_target
 	bind_targets) */
 	unsigned long written;
 };
-
-/* the GL texture holding a render target with this physical address, or 0 */
-struct xgpu_render_target *xgpu_render_target_find(unsigned long data);
 
 /* ---------- anti-aliasing
 

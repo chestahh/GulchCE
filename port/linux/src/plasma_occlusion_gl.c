@@ -63,7 +63,7 @@ static GLuint model_texture_get(DWORD const *resource)
 	   to our units; ordinary material draws need no active-unit query. */
 	active = model_upload_restore_unit();
 	glActiveTexture(GL_TEXTURE0 + 6);
-	texture = xgpu_texture_get(resource, NULL, &target, &description);
+	texture = xgpu_texture_get(resource, NULL, 0, &target, &description);
 	glActiveTexture(active);
 	model_bindings_known = 0;
 	if (texture && count < 16)

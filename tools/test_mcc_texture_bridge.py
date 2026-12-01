@@ -131,7 +131,7 @@ static DWORD format(unsigned logw,unsigned logh,unsigned logd,unsigned levels,un
 }
 static int get(DWORD const *resource,GLuint *texture,GLenum *target) {
     struct xgpu_texture_description d;
-    return xgpu_mcc_texture_get(resource,NULL,texture,target,&d);
+    return xgpu_mcc_texture_get(resource,NULL,0,texture,target,&d);
 }
 int main(int argc,char **argv) {
     unsigned char pixels[1024]={0};int owner=0,other=0;
@@ -145,12 +145,12 @@ int main(int argc,char **argv) {
         header=mcc_texture_bridge_register(&owner,format(8,8,0,1,0),0,data,262144);
         if(!header || !get(header,&texture,&target) || texture>=900 || uploads!=1)return 40;
         hud_enabled=1;
-        if(!xgpu_mcc_texture_get(header,NULL,&texture,&target,&d) || texture!=900 || !d.hires || d.base_opaque ||
+        if(!xgpu_mcc_texture_get(header,NULL,0,&texture,&target,&d) || texture!=900 || !d.hires || d.base_opaque ||
             d.width!=256 || d.height!=256 || d.levels!=10 || uploads!=1)return 41;
         hud_enabled=0;
         if(!get(header,&texture,&target) || texture>=900 || uploads!=1)return 42;
         hud_enabled=1;fail_replacement=1;
-        if(!xgpu_mcc_texture_get(header,NULL,&texture,&target,&d) || texture>=900 || d.hires || !d.base_opaque || d.levels!=1)return 43;
+        if(!xgpu_mcc_texture_get(header,NULL,0,&texture,&target,&d) || texture>=900 || d.hires || !d.base_opaque || d.levels!=1)return 43;
         fail_replacement=0;mock_crc++;
         original=mcc_texture_bridge_register(&other,format(8,8,0,1,0),0,data,262144);
         if(!original || !get(original,&texture,&target) || texture>=900)return 44;
@@ -197,21 +197,21 @@ int main(int argc,char **argv) {
         struct xgpu_texture_description d;
         header=mcc_texture_bridge_register(&owner,format(2,2,0,1,0),0,pixels,sizeof(pixels));
         mcc_texture_bridge_meter(&owner);
-        if(!xgpu_mcc_texture_get(header,NULL,&texture,&target,&d) ||
+        if(!xgpu_mcc_texture_get(header,NULL,0,&texture,&target,&d) ||
             !d.hires || !d.hires_coverage || !d.hires_point_threshold)return 12;
         mcc_texture_bridge_dispose();
         if(lookup_changes!=2||live_allocations||deleted!=1||unbound!=1||invalidated!=1||mcc_texture_bridge_find(&owner)||get(header,&texture,&target))return 13;
         header=mcc_texture_bridge_register(&owner,format(2,2,0,1,0),0,pixels,sizeof(pixels));
-        if(!xgpu_mcc_texture_get(header,NULL,&texture,&target,&d)||uploads!=2||generated!=2 ||
+        if(!xgpu_mcc_texture_get(header,NULL,0,&texture,&target,&d)||uploads!=2||generated!=2 ||
             d.hires || d.hires_coverage || d.hires_point_threshold)return 14;
     } else if(!strcmp(argv[1],"palette")) {
         D3DCOLOR palette[256]={0};struct xgpu_texture_description d;
         DWORD f=(format(2,2,0,1,0)&~D3DFORMAT_FORMAT_MASK)|(D3DFMT_P8<<D3DFORMAT_FORMAT_SHIFT);
         header=mcc_texture_bridge_register(&owner,f,0,pixels,sizeof(pixels));
-        if(!xgpu_mcc_texture_get(header,palette,&texture,&target,&d)||uploads!=1)return 24;
-        if(!xgpu_mcc_texture_get(header,palette,&texture,&target,&d)||uploads!=1)return 25;
+        if(!xgpu_mcc_texture_get(header,palette,2,&texture,&target,&d)||uploads!=1)return 24;
+        if(!xgpu_mcc_texture_get(header,palette,2,&texture,&target,&d)||uploads!=1)return 25;
         palette[27]=0xff00ff00;
-        if(!xgpu_mcc_texture_get(header,palette,&texture,&target,&d)||uploads!=2||deleted!=1)return 26;
+        if(!xgpu_mcc_texture_get(header,palette,3,&texture,&target,&d)||uploads!=2||deleted!=1)return 26;
         if(!get(header,&texture,&target)||uploads!=3||deleted!=2)return 27;
     } else if(!strcmp(argv[1],"descriptors")) {
         struct bitmap_data b[4]={{4,4,1,0,11,2,8,NULL},{3,2,1,0,11,0,16,NULL},
@@ -227,7 +227,7 @@ int main(int argc,char **argv) {
             owned_coverage=i==0;
             header=mcc_texture_cache_get(&b[i],TRUE);
             if(!header||b[i].base_address!=pixels||header!=mcc_texture_cache_get(&b[i],FALSE)||
-                !xgpu_mcc_texture_get(header,NULL,&texture,&target,&d)||target!=expected_targets[i]||
+                !xgpu_mcc_texture_get(header,NULL,0,&texture,&target,&d)||target!=expected_targets[i]||
                 d.width!=(unsigned)b[i].width||d.height!=(unsigned)b[i].height||
                 d.depth!=(unsigned)b[i].depth||d.levels!=(unsigned)b[i].mipmap_count+1||
                 d.hires_coverage!=(i==0)||d.hires!=(i==0)||d.hires_point_threshold!=(i==0)||
@@ -240,7 +240,7 @@ int main(int argc,char **argv) {
         owned_coverage=1;
         owned_bytes=15360*256*4;owned=malloc(owned_bytes);if(!owned)return 26;
         header=mcc_texture_cache_get(&b,TRUE);
-        if(!header || !xgpu_mcc_texture_get(header,NULL,&texture,&target,&d) ||
+        if(!header || !xgpu_mcc_texture_get(header,NULL,0,&texture,&target,&d) ||
             d.width!=15360 || d.height!=256 || d.pitch!=61440 || !d.linear ||
             !d.hires_coverage || !d.hires || !d.hires_point_threshold ||
             xgpu_texture_face_size(&d)!=owned_bytes || last_pixels!=owned)return 27;

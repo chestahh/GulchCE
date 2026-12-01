@@ -112,7 +112,7 @@ def censor(executable, texts, levels, narrow=False, extra=()):
     command = [str(executable), "--censor", *(["--narrow"] if narrow else []), *extra, *levels]
     data = ("\n".join(texts) + "\n").encode("latin-1" if narrow else "utf-8")
     result = subprocess.run(command, input=data, capture_output=True, check=True, timeout=60)
-    return result.stdout.decode("latin-1" if narrow else "utf-8").split("\n")[:len(texts)]
+    return result.stdout.replace(b"\r\n", b"\n").decode("latin-1" if narrow else "utf-8").split("\n")[:len(texts)]
 
 
 def failures(executable, cases, narrow=False):
