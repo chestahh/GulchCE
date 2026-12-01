@@ -1376,7 +1376,7 @@ struct texture_entry
 {
 	struct texture_entry *next;
 	DWORD data, format_word, size_word;
-	unsigned long palette_hash;
+	unsigned long palette_generation;
 	GLuint texture;
 	GLenum target;
 	struct xgpu_texture_description description;
@@ -1405,15 +1405,16 @@ struct texture_entry
 
 static struct texture_entry *texture_buckets[TEXTURE_BUCKET_COUNT];
 
-/* Draws mostly bind the textures the draws before them bound. A lookup of a
-texture that is not palettized is remembered with the memory watch serial it
-started at: while no watched page has been written since, and no texture
-has been dropped, the same lookup finds the same current texture. */
+/* Draws mostly bind the textures the draws before them bound. A lookup is
+remembered with its palette generation and the memory watch serial it started
+at: while no watched page has been written since, and no texture has been
+dropped, the same lookup finds the same current texture. */
 #define RECENT_TEXTURE_COUNT 512
 
 static struct
 {
 	DWORD data, format_word, size_word;
+	unsigned long palette_generation;
 	struct texture_entry *entry;
 	unsigned long watch_serial;
 	unsigned long drop_serial;
@@ -1437,56 +1438,6 @@ static unsigned long bucket_index(DWORD data, DWORD format_word, DWORD size_word
 		(unsigned long)size_word * 3266489917UL;
 
 	return ((hash & 0xffffffffUL) >> 20) % TEXTURE_BUCKET_COUNT;
-}
-
-/* palettized textures are cached per palette contents: the game rewrites
-palettes freely, and often cycles a texture through a few of them */
-static unsigned long palette_hash(const D3DCOLOR *palette)
-{
-	unsigned long hash = 2166136261UL, index;
-
-	if (!palette)
-		return 0;
-	for (index = 0; index < 256; index++)
-		hash = (hash ^ palette[index]) * 16777619UL;
-	return hash ? hash : 1;
-}
-
-/* Draws bind the same few palettes again and again. Each is remembered with
-a copy of its colors: comparing them is several times faster than hashing
-them again (each step of the hash waits on the one before), and finds a
-palette rewritten in place as surely as hashing it does. */
-#define RECENT_PALETTE_COUNT 16
-
-static struct
-{
-	const D3DCOLOR *address;
-	unsigned long hash;
-	D3DCOLOR colors[256];
-} recent_palettes[RECENT_PALETTE_COUNT];
-
-static unsigned long palette_hash_recent(const D3DCOLOR *palette)
-{
-	unsigned long slot, index;
-	D3DCOLOR difference = 0;
-
-	if (!palette)
-		return 0;
-	/* (every bit of the address mixed into the top ones: palettes may lie a
-	palette or a page apart) */
-	slot = ((((unsigned long)palette >> 6) * 2654435761UL & 0xffffffffUL) >> 24) % RECENT_PALETTE_COUNT;
-	if (recent_palettes[slot].address == palette)
-	{
-		/* (every color compared, without stopping early: it vectorizes) */
-		for (index = 0; index < 256; index++)
-			difference |= recent_palettes[slot].colors[index] ^ palette[index];
-		if (!difference)
-			return recent_palettes[slot].hash;
-	}
-	memcpy(recent_palettes[slot].colors, palette, sizeof(recent_palettes[slot].colors));
-	recent_palettes[slot].address = palette;
-	recent_palettes[slot].hash = palette_hash(recent_palettes[slot].colors);
-	return recent_palettes[slot].hash;
 }
 
 #ifdef HALO_ANDROID
@@ -1653,8 +1604,8 @@ static GLuint texture_entry_given(struct texture_entry *entry, BOOL palettized, 
 	return texture;
 }
 
-GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *target,
-	struct xgpu_texture_description *description)
+GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, unsigned long palette_generation,
+	GLenum *target, struct xgpu_texture_description *description)
 {
 	GLuint mcc_texture;
 	DWORD data, format_word, size_word;
@@ -1662,7 +1613,7 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *
 	struct texture_entry *entry;
 	unsigned long generation;
 	BOOL palettized;
-	unsigned long hash;
+	unsigned long palette_key;
 
 	struct texture_entry *oldest_variant = NULL;
 	unsigned long variant_count = 0;
@@ -1675,13 +1626,14 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *
 	const void *ce_resource;
 #endif
 
+	palette_generation = palette ? (palette_generation ? palette_generation : 1) : 0;
 	/* Registered MCC headers bypass the native texture and memory-watch caches. */
-	if (xgpu_mcc_texture_get(resource, palette, &mcc_texture, target, description))
+	if (xgpu_mcc_texture_get(resource, palette, palette_generation, &mcc_texture, target, description))
 		return mcc_texture;
 	data = resource[1]; format_word = resource[3]; size_word = resource[4];
 	bucket = &texture_buckets[bucket_index(data, format_word, size_word)];
 	palettized = ((format_word & D3DFORMAT_FORMAT_MASK) >> D3DFORMAT_FORMAT_SHIFT) == 0x0b;
-	hash = palettized ? palette_hash_recent(palette) : 0;
+	palette_key = palettized ? palette_generation : 0;
 	recent = bucket_index(data, format_word, size_word) % RECENT_TEXTURE_COUNT;
 	watch_serial = memory_watch_serial();
 #ifdef HALO_ANDROID
@@ -1689,21 +1641,20 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *
 	ce_resource = ce_pixels ? resource : NULL;
 #endif
 
-	/* (a texture that is not palettized has the one entry, until one is
-	dropped: remembered, a page written since only means checking it) */
 	entry = NULL;
-	if (!palettized && recent_textures[recent].entry && recent_textures[recent].data == data &&
+	if (recent_textures[recent].entry && recent_textures[recent].data == data &&
 #ifdef HALO_ANDROID
 		recent_textures[recent].ce_resource == ce_resource &&
 #endif
 		recent_textures[recent].format_word == format_word && recent_textures[recent].size_word == size_word &&
+		recent_textures[recent].palette_generation == palette_key &&
 		recent_textures[recent].drop_serial == texture_drop_serial)
 	{
 		entry = recent_textures[recent].entry;
 		if (recent_textures[recent].watch_serial == watch_serial)
 		{
 			entry->last_used_frame = texture_frame;
-			return texture_entry_given(entry, FALSE, FALSE, target, description);
+			return texture_entry_given(entry, palettized, FALSE, target, description);
 		}
 	}
 
@@ -1717,7 +1668,7 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *
 				if (entry->ce_resource != ce_resource)
 					continue;
 #endif
-				if (entry->palette_hash == hash)
+				if (entry->palette_generation == palette_key)
 					break;
 				variant_count++;
 				if (!oldest_variant || entry->last_used_frame < oldest_variant->last_used_frame)
@@ -1729,7 +1680,7 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *
 	{
 		/* a palette that keeps changing reuses the stalest copy */
 		entry = oldest_variant;
-		entry->palette_hash = hash;
+		entry->palette_generation = palette_key;
 		entry->generation = 0;
 	}
 	if (!entry)
@@ -1744,7 +1695,7 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *
 		entry->data = data;
 		entry->format_word = format_word;
 		entry->size_word = size_word;
-		entry->palette_hash = hash;
+		entry->palette_generation = palette_key;
 		xgpu_texture_describe(format_word, size_word, &entry->description);
 		entry->target = entry->description.cube_map ? GL_TEXTURE_CUBE_MAP :
 			entry->description.depth > 1 ? GL_TEXTURE_3D : GL_TEXTURE_2D;
@@ -1856,11 +1807,12 @@ GLuint xgpu_texture_get(const DWORD *resource, const D3DCOLOR *palette, GLenum *
 		}
 	}
 	entry->last_used_frame = texture_frame;
-	if (!palettized && !no_cache)
+	if (!no_cache)
 	{
 		recent_textures[recent].data = data;
 		recent_textures[recent].format_word = format_word;
 		recent_textures[recent].size_word = size_word;
+		recent_textures[recent].palette_generation = palette_key;
 		recent_textures[recent].entry = entry;
 		recent_textures[recent].watch_serial = watch_serial;
 		recent_textures[recent].drop_serial = texture_drop_serial;

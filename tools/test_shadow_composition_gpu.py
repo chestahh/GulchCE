@@ -113,7 +113,7 @@ void main() {
         g('Disable', None, U)(0x0B71)
         g('UseProgram', None, U)(program)
         for name, value in {'modern_depth': 0, 'modern_depth_other': 1,
-                            'sun_bsp': 14, 'sun_objects': 15,
+                            'sun_bsp': 14, 'sun_objects': 15, 'sun_far_bsp': 4, 'sun_far_objects': 5,
                             'modern_environment_depth0': 11, 'modern_environment_depth1': 12,
                             'modern_environment_mask': 0 if distant_blocked is None else 3,
                             'modern_environment_soft': soft,

@@ -52,16 +52,17 @@ static unsigned long lookups, sampler_choices;
 static BOOL material_preparing;
 static BOOL xgpu_mcc_texture_describe(const DWORD *texture, struct xgpu_texture_description *description) { return FALSE; }
 static BOOL texture_direct = TRUE;
-static struct xgpu_render_target *render_target;
+struct render_target_entry { struct xgpu_render_target target; unsigned long levels; };
+static struct render_target_entry *render_target;
 static GLuint bound_samplers[D3DTSS_MAXSTAGES];
 static struct { GLuint textures[D3DTSS_MAXSTAGES][3]; } gl_state;
 
 static unsigned long memory_watch_serial(void) { return watch_serial; }
 static unsigned long xgpu_texture_lookup_serial(void) { return lookup_serial; }
 static unsigned long config_changes(void) { return config_serial; }
-static struct xgpu_render_target *xgpu_render_target_find(unsigned long data) { return render_target; }
+static struct render_target_entry *render_target_find(unsigned long data) { return render_target; }
 static void render_target_resolve(struct xgpu_render_target *target) { }
-static GLuint mip_composite_get(const struct xgpu_texture_description *description, DWORD data) { return 0; }
+static void render_target_prepare_mips(struct render_target_entry *entry, unsigned long levels) { }
 static int texture_slot(GLenum target)
 {
 	return target == GL_TEXTURE_CUBE_MAP ? 1 : target == GL_TEXTURE_3D ? 2 : 0;
@@ -83,7 +84,7 @@ static void xgpu_texture_describe(DWORD format, DWORD size, struct xgpu_texture_
 }
 
 /* a texture each of the header's words gives one of its own */
-static GLuint xgpu_texture_get(const DWORD *resource, const void *palette, GLenum *target,
+static GLuint xgpu_texture_get(const DWORD *resource, const void *palette, unsigned long generation, GLenum *target,
 	struct xgpu_texture_description *description)
 {
 	lookups++;
@@ -148,7 +149,7 @@ static void check_stage(int stage)
 	struct xgpu_texture_description description;
 	GLenum target;
 	unsigned long counted = lookups;
-	GLuint texture = xgpu_texture_get((const DWORD *)device.textures[stage], NULL, &target, &description);
+	GLuint texture = xgpu_texture_get((const DWORD *)device.textures[stage], NULL, 0, &target, &description);
 
 	lookups = counted;
 	CHECK(gl_state.textures[stage][texture_slot(target)] == texture, "stage %d bound %u, not %u", stage,
@@ -254,7 +255,7 @@ int main(int argc, char **argv)
 	}
 	else if (!strcmp(test, "render-target"))
 	{
-		static struct xgpu_render_target target = { 77, 64, 32 };
+		static struct render_target_entry target = { { 77, 64, 32 }, 1 };
 		unsigned long before = sampler_choices;
 
 		render_target = &target;

@@ -21,7 +21,7 @@ static void modern_shadows_cancel(void) {}
 static float mask0, mask1;
 static const struct nv2a_vertex_lighting *translated_lighting;
 static char *nv2a_vertex_shader_to_glsl(const DWORD *words, unsigned long count,
- unsigned long packed, const struct nv2a_vertex_lighting *lighting, BOOL plasma)
+ unsigned long packed, unsigned long colors, const struct nv2a_vertex_lighting *lighting, BOOL plasma)
 {
  char *result = malloc(3);
  translated_lighting=lighting;

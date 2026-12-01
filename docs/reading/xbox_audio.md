@@ -55,7 +55,7 @@ status and cache-ownership rules. This changes scheduling, not the DSP.
 
 | Stage | Implemented behavior |
 | --- | --- |
-| Voice decoding | Existing PCM and Xbox ADPCM decoders feed the mixer. CE/MCC conversion remains in its existing map-family modules. |
+| Voice decoding | PCM and Xbox ADPCM feed the mixer. The mixer and map converters share the [Xbox ADPCM block codec](../../port/linux/src/xbox_adpcm.h). CE and MCC retain their own format handling. |
 | Resampling | `audio.resampler = "xbox"` defaults to the measured eight-tap direct-path kernel. The reverb send uses its own kernel. `"sinc"` and `"linear"` remain explicit alternatives; a saved choice is respected. |
 | Motion | Measured first-order Doppler, `1 + (listener radial speed - source radial speed) / 343`, clamped to half/double pitch. Distance and Doppler factors apply. Pitch, gain, pan and filter parameter changes ramp over 64 output frames, independent of callback block size. |
 | 3D direction | `audio.hrtf = true` (`HALO_HRTF`) applies fitted per-ear bands and whole-sample delays to mono 3D voices, with azimuth, elevation and nearby-source blending. Turning it off crossfades to panning over 100 ms. |

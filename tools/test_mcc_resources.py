@@ -269,7 +269,7 @@ int main(int argc,char **argv) {
     assert result.returncode == 0, result.stderr
     # Match the game's GNU89 mode, including libc's snprintf declaration on Linux.
     result = subprocess.run([clang] + target + [str(ROOT / "tools/mcc_loading_stub.c"), "-std=gnu89", "-Wall", "-Wextra", "-Werror", "-D_CRT_SECURE_NO_WARNINGS", "-DZ_PREFIX", "-I"+str(ZLIB), "-I"+str(ROOT / "port/linux/game"),
-                    "-I"+str(work), str(source), str(ROOT / "port/linux/game/mcc_package.c"), str(reader), str(ROOT / "port/linux/game/mcc_errors.c"), str(ROOT / "port/linux/game/mcc_sha256.c"), str(ROOT / "port/linux/game/mcc_cache_format.c"), str(ZLIB / "crc32.c"), "-o", str(exe)], capture_output=True, text=True)
+                    "-I"+str(work), str(source), str(ROOT / "port/linux/game/mcc_package.c"), str(reader), str(ROOT / "port/linux/game/mcc_errors.c"), str(ROOT / "port/linux/src/sha256.c"), str(ROOT / "port/linux/game/mcc_cache_format.c"), str(ZLIB / "crc32.c"), "-o", str(exe)], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     return exe
 

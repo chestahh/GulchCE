@@ -284,10 +284,9 @@ def allocator_decoder(tmp_path_factory):
         pytest.skip("clang is needed for MCC Vorbis tests")
     work = tmp_path_factory.mktemp("mcc-vorbis-allocator")
     audio = (ROOT / "port/linux/game/mcc_audio.c").read_text()
-    declarations = "\n".join(structure(audio, name) for name in ["mcc_pcm", "mcc_ima"])
-    tables = "\n".join(re.search(r"static int const " + name + r"\[.*?\};", audio, re.S).group()
-                       for name in ["mcc_ima_steps", "mcc_ima_changes"])
-    routines = "\n".join(function(audio, name) for name in ["mcc_ima_advance", "mcc_pcm_open", "mcc_pcm_close"])
+    declarations = "\n".join(structure(audio, name) for name in ["mcc_pcm"])
+    codec = (ROOT / "port/linux/src/xbox_adpcm.h").read_text()
+    routines = "\n".join(function(audio, name) for name in ["mcc_pcm_open", "mcc_pcm_close"])
     source = work / "allocator.c"
     source.write_text(r'''
 #include <stdio.h>
@@ -313,7 +312,7 @@ static void tracked_free(void *pointer) {
 }
 #define malloc tracked_malloc
 #define free tracked_free
-''' + declarations + "\n" + tables + "\n" + routines + r'''
+''' + declarations + "\n" + codec + "\n" + routines + r'''
 #undef malloc
 #undef free
 int main(int argc,char **argv) {

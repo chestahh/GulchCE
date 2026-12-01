@@ -17,7 +17,7 @@ def stage_tool(tmp_path_factory):
         ROOT / "port/linux/game/mcc_share_stage.c",
         ROOT / "port/linux/game/mcc_share_rules.c",
         ROOT / "port/linux/game/mcc_package.c",
-        ROOT / "port/linux/game/mcc_sha256.c",
+        ROOT / "port/linux/src/sha256.c",
         ROOT / "port/linux/src/posix_mcc_share.c",
     ])
 
@@ -64,7 +64,7 @@ static int yes(char const *p) {(void)p;return 1;}
 static int move_ok(char const *a,char const *b) {(void)a;(void)b;return 1;}
 int main(void) {
  static struct mcc_share_stage stage;
- char bytes[3072];int result,i;struct mcc_sha256 hash;
+ char bytes[3072];int result,i;struct sha256 hash;
  memset(bytes,'x',sizeof(bytes));
  for(i=0;i<7;i++) {
   fault=i;closed=buffered=0;memset(&stage,0,sizeof(stage));
@@ -72,8 +72,8 @@ int main(void) {
   strcpy(stage.stage_dir,"owned");strcpy(stage.files[0].leaf,"m0.map");stage.files[0].size=6144;
   stage.io.path_safe=yes;stage.io.make_directory=yes;stage.io.directory_exists=yes;
   stage.io.delete_file=yes;stage.io.remove_directory=yes;stage.io.move_file=move_ok;
-  mcc_sha256_begin(&hash);mcc_sha256_add(&hash,bytes,3072);mcc_sha256_add(&hash,bytes,3072);
-  mcc_sha256_end(&hash,stage.files[0].sha256);if(fault==6)stage.files[0].sha256[0]^=1;
+  sha256_begin(&hash);sha256_add(&hash,bytes,3072);sha256_add(&hash,bytes,3072);
+  sha256_end(&hash,stage.files[0].sha256);if(fault==6)stage.files[0].sha256[0]^=1;
   result=mcc_share_stage_write(&stage,bytes,3072);
   if(fault==4)assert(result==MCC_SHARE_STAGE_WRITE_FAILED);
   else {
@@ -93,7 +93,7 @@ int main(void) {
 ''')
     exe = compile_tool(tmp_path, [source, ROOT / "port/linux/game/mcc_share_rules.c",
                                  ROOT / "port/linux/game/mcc_package.c",
-                                 ROOT / "port/linux/game/mcc_sha256.c"])
+                                 ROOT / "port/linux/src/sha256.c"])
     run(exe)
 
 

@@ -378,7 +378,7 @@ int modern_shadow_draw(int mesh, const float *matrices, int node_count,
 	if (alpha_texture)
 	{
 		glActiveTexture(GL_TEXTURE0 + 9);
-		alpha = xgpu_texture_get(alpha_texture, NULL, &target, &description);
+		alpha = xgpu_texture_get(alpha_texture, NULL, 0, &target, &description);
 		if (!alpha || target != GL_TEXTURE_2D) { failed = 1; return 0; }
 	}
 	/* World geometry without a cutout has no texture to sample. Models

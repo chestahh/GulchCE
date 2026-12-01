@@ -395,7 +395,7 @@ def main():
             model.write_text(declarations+model.read_text())
             call = '\t\tresource = (light_mask & (1u << slot)) ? plasma_occlusion_model_texture(slot, transform) : NULL;'
             replace(model, call, '\t\tlighting_profile_begin(8);\n'+call+'\n\t\tlighting_profile_end(8);')
-            call = '\ttexture = xgpu_texture_get(resource, NULL, &target, &description);'
+            call = '\ttexture = xgpu_texture_get(resource, NULL, 0, &target, &description);'
             replace(model, call, '\tlighting_profile_begin(9);\n'+call+'\n\tlighting_profile_end(9);')
             text = occlusion.read_text()
             body = function(text, 'upload')
