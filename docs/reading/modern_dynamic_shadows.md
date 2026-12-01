@@ -558,9 +558,13 @@ and third-person views do not add first-person casters. Missing or invalid
 remapping tables cannot borrow a previous weapon's pose. A map which omits
 hands still excludes the hidden body from its weapon's receiver map.
 
-Model/environment cutouts use the original bitmap permutation, alpha
-threshold and texture animation evaluation, including object function
-values and render time. Opaque materials skip the alpha evaluation.
+Model shaders take cutout coverage from the base bitmap. Environment
+shaders take it from the bump bitmap's alpha channel, which can contain
+the openings in a fence even when its colour texture is opaque. The BSP
+path scrolls the coordinates before applying the bump scale. On a model,
+the environment shader uses the model's base coordinates. The depth pass
+uses the selected bitmap permutation and the visible draw's alpha cutoff.
+Opaque materials skip the alpha evaluation.
 Transparent materials and alpha-blended decals do not cast solid shadows.
 Removed model regions retain the engine's signed `NONE` interpretation.
 Broader material and map/mesh capacity stress coverage remains necessary as
