@@ -441,19 +441,25 @@ MCC retain their existing crosshair drawing and meter tint behavior.
   Its pixels are laid out for Halo PC, levels as the tag stores them,
   unswizzled; as they arrive, the game's own
   `rasterizer_xbox_bitmap_rebuild_hardware_format` lays them out as an Xbox
-  cache would (swizzled, cube maps face by face, padded).
-  Non-power-of-two DXT1/3/5 2D bitmaps are also supported when both sides
-  are multiples of four, no larger than 4096, depth is one and there are
-  no mip levels beyond the base level. These retain their compressed blocks
-  without rebuilding. The port's descriptor extension records exact sides
-  in the Size word while keeping normalized texture coordinates. Admission
-  still checks the compressed flag and required pixel bytes; other
-  non-power-of-two compressed, cube, volume and P8 layouts remain refused.
-  The extension requires ownership by the loaded CE tag cache and is disabled
-  while MCC tags are loaded; Xbox and MCC descriptors retain their own paths.
-  `tools/test_ce_npot_bitmaps.py` exercises the real admission and descriptor
-  functions with synthetic 200 by 112 textures, malformed layouts and legacy
-  cases. It does not establish that an entire custom map or authored UI works.
+  cache would (swizzled, cube maps face by face, padded). Non-power-of-two
+  DXT1, DXT3 and DXT5 textures retain their packed mip levels; the CE-owned
+  header adapter stores their actual dimensions. Unsupported volumes,
+  swizzled non-power-of-two data and sizes beyond the header are refused.
+  Linear CE pixels are registered with the renderer for normalized sampling;
+  engine-created textures such as the Xbox loading picture keep texel
+  coordinates. Address reuse and unloading clear that registration.
+- **Map-authored menus.** CE event numbers and pause-menu buttons survive
+  conversion. The runtime adapters in `custom_edition_menu_events.inl` and
+  `custom_edition_menu_settings.inl` run only for CE map widgets, excluding
+  generated menus and MCC. An authored Change Settings action keeps its
+  own pause layout instead of adding a duplicate generated Settings button.
+  Settings pages stage replacement rows before deleting old ones. New Game
+  records a draft map path, then snapshots the confirmed variant before
+  ending the match. Only that server can apply it; cancellation, Restart
+  and server disposal clear the relevant pending state. These changes use
+  the existing host map/variant messages and do not change the protocol.
+  `tools/test_custom_edition_ui_regressions.py` exercises these boundaries
+  without retail assets; runtime UI checks are still needed for each layout.
 - **Chicago extra layers.** January's transparent chicago shader draws its
   extra layers in a loop that never advances
   (`rasterizer_xbox_transparent_geometry.c`, marked as a preserved bug). No
