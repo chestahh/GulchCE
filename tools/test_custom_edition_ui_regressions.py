@@ -36,6 +36,37 @@ typedef int boolean;
 """
 
 
+def test_pointer_hover_distinguishes_ce_selection_rows_and_arrows(tmp_path):
+    engine = read("source/interface/ui_widget.c")
+    code = COMMON + r"""
+struct widget_instance { char const *name; struct widget_instance *parent; int authored_ce, gametype_arrow; };
+static int custom_edition_menu_widget(struct widget_instance *w) { return w && w->authored_ce; }
+static int pc_menu_gametype_scroll_row(struct widget_instance *w) { return w && w->gametype_arrow; }
+""" + function(engine, "ui_mouse_scroll_row") + "\n" + function(engine, "ui_mouse_hover_only_row") + r"""
+int main(void)
+{
+    struct widget_instance list = {0}, row = {0};
+    char const *lists[] = {"select_screen_list_template", "color_select_list"};
+    int i;
+    assert(!ui_mouse_scroll_row(NULL));
+    row.parent = &list;
+    for (i = 0; i < 2; ++i) {
+        list.name = lists[i];
+        row.authored_ce = TRUE;
+        row.name = "list_item_0"; assert(ui_mouse_scroll_row(&row) && !ui_mouse_hover_only_row(&row));
+        row.name = "list_item_10"; assert(ui_mouse_scroll_row(&row) && !ui_mouse_hover_only_row(&row));
+        row.name = "list_item_5"; assert(!ui_mouse_scroll_row(&row) && ui_mouse_hover_only_row(&row));
+        row.authored_ce = FALSE; assert(!ui_mouse_hover_only_row(&row));
+        row.name = "list_item_0"; assert(!ui_mouse_scroll_row(&row));
+    }
+    list.name = "buttons"; row.authored_ce = TRUE; assert(!ui_mouse_scroll_row(&row));
+    row.gametype_arrow = TRUE; assert(ui_mouse_scroll_row(&row));
+    return 0;
+}
+"""
+    compile_run(tmp_path, code)
+
+
 def test_pause_center_uses_drawn_pieces_and_rows(tmp_path):
     source = read("port/linux/game/custom_edition_menu_tags.inl")
     code = COMMON + r"""

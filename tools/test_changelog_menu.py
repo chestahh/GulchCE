@@ -395,7 +395,9 @@ def test_real_scroll_runtime_and_existing_wheel_route(tmp_path):
     if not cc:
         pytest.skip("a C compiler is needed for the scroll runtime test")
     engine = (ROOT / "source/interface/ui_widget.c").read_text()
-    wheel = c_function(engine, "static struct widget_instance *ui_mouse_wheel_widget(")
+    wheel = "\n".join(c_function(engine, signature) for signature in (
+        "static boolean ui_mouse_category_spinner(", "static boolean ui_mouse_wheel_stops_at(",
+        "static boolean ui_mouse_wheel_skips_child(", "static long ui_mouse_wheel_room("))
     directions = c_function(engine, "static void ui_mouse_list_directions(")
     mouse_item = c_function(engine, "static boolean ui_mouse_widget_is_item(")
     code = r'''
@@ -423,8 +425,8 @@ enum { _ui_widget_type_spinner_list=2, _ui_widget_type_column_list=3 };
 enum { _widget_event_dpad_up=8, _widget_event_dpad_down,
  _widget_event_dpad_left, _widget_event_dpad_right };
 struct widget_instance {
- long definition_tag_index; char const *name; short type; boolean disabled;
- struct widget_instance *parent, *child, *next, *focused_child;
+ long definition_tag_index; char const *name; short type; boolean disabled, visible;
+ struct widget_instance *parent, *child, *next, *previous, *focused_child;
  union { struct { short selected_index; void *list_items; long number_of_items; } list;
          struct { short string_list_index; } text_box; } parameters;
  struct { short current_frame_index, number_of_sprite_frames; } animation;
@@ -433,6 +435,8 @@ struct ui_widget_definition { long flags; struct { long count; } event_handlers;
 struct string_list { struct { long count; } strings; } strings, headings;
 static struct ui_widget_definition *ui_widget_definition_get(long n) { return &definitions[n]; }
 static boolean ui_mouse_list_shows_several(struct widget_instance *w) { (void)w; return FALSE; }
+static boolean pc_menu_tag(long n) { (void)n; return TRUE; }
+static boolean widget_instance_port_is_label(struct widget_instance *w) { return w->disabled || !w->visible; }
 static long ui_mouse_child_index(struct widget_instance *w) { return w && w->parent ? 0 : NONE; }
 static boolean widget_instance_can_receive_events(struct widget_instance *w) { return !w->disabled; }
 char *tag_get_name(long n) {
@@ -521,11 +525,16 @@ int main(void) {
     footer, including when mouse hover/click has focused a footer button. */
  footer.type=3;footer.definition_tag_index=4;button.type=1;button.definition_tag_index=5;
  root.focused_child=&footer;footer.focused_child=&button;
- assert(ui_mouse_wheel_widget(&root,FALSE)==NULL);
+ assert(ui_mouse_wheel_room(&root,_widget_event_dpad_down,TRUE)==NONE);
+ assert(ui_mouse_wheel_room(&root,_widget_event_dpad_right,TRUE)==NONE);
  ui_mouse_list_directions(&footer,&back,&forward);
  assert(back==_widget_event_dpad_up && forward==_widget_event_dpad_down);
  definitions[4].flags=FLAG(_widget_dpad_leftright_tabs_thru_list_items_bit);
- assert(ui_mouse_wheel_widget(&root,FALSE)==&footer);
+ button.next=&arrows[0];arrows[0].visible=TRUE;
+ assert(ui_mouse_wheel_room(&root,_widget_event_dpad_down,TRUE)==NONE);
+ assert(ui_mouse_wheel_room(&root,_widget_event_dpad_right,TRUE)==1);
+ button.next=NULL;
+ assert(ui_mouse_wheel_room(&root,_widget_event_dpad_right,TRUE)==0);
  ui_mouse_list_directions(&footer,&back,&forward);
  assert(back==_widget_event_dpad_left && forward==_widget_event_dpad_right);
  root.child=&footer;footer.name="buttons";footer.child=&button;footer.next=&controls;

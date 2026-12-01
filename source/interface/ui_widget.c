@@ -7235,14 +7235,14 @@ static boolean ui_mouse_selection_row(
 			!strncmp(widget->name, "op_mod_", 7));
 }
 
-/* port: a row of the map list or colour screen of a map's own, which is shown hovered but not focused (the
-first and last rows are the scroll buttons, which take the focus). Add "gametype_select_list" here for its rows. */
+/* port: CE selection rows show hover separately from the controller focus. */
 static boolean ui_mouse_hover_only_row(
 	struct widget_instance *widget)
 {
 	struct widget_instance *parent = widget ? widget->parent : NULL;
 
-	if (!parent || !parent->name || !widget->name || strncmp(widget->name, "list_item_", 10))
+	if (!custom_edition_menu_widget(widget) || !parent || !parent->name || !widget->name ||
+		strncmp(widget->name, "list_item_", 10))
 		return FALSE;
 	/* port: the gametype list's rows: row 0 is its category chooser, the rest are gametypes */
 	if (!strcmp(parent->name, "gametype_select_list"))
@@ -7260,8 +7260,11 @@ static boolean ui_mouse_scroll_row(
 	/* port: the gametype list's scroll rows: hovering them changes nothing */
 	if (pc_menu_gametype_scroll_row(widget))
 		return TRUE;
-	if (!parent || !parent->name || !widget->name)
+	if (!custom_edition_menu_widget(widget) || !parent || !parent->name || !widget->name)
 		return FALSE;
+	/* port: the authored map and colour lists reserve their end rows for paging. */
+	return (!strcmp(parent->name, "select_screen_list_template") || !strcmp(parent->name, "color_select_list")) &&
+		(!strcmp(widget->name, "list_item_0") || !strcmp(widget->name, "list_item_10"));
 }
 
 /* logs a tap the menus resolved: where it was and the target the click acts
