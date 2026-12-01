@@ -58,7 +58,7 @@ typedef uint16_t word;
 #define MAX(a,b) ((a)>(b)?(a):(b))
 #define match_assert(file,line,condition) do{if(!(condition))exit(91);}while(0)
 struct network_player {uint16_t name[12];short color,icon;char machine_index,controller_index,team_index,player_list_index;};
-struct network_game {struct {char name[128];} map;struct {struct {int teams;}universal_variant;}variant;struct network_player players[4];int machines[4];};
+struct network_game {struct {int auto_team_balance;} variant_options;struct {char name[128];} map;struct {struct {int teams;}universal_variant;}variant;struct network_player players[4];int machines[4];};
 struct network_game_server {int state;struct network_game game;}server;
 struct network_game_server_client_machine {int index;}machine;
 struct player_datum {int quit_out_of_game,team_index,unit_index;struct network_player network_player_data;
@@ -85,7 +85,13 @@ static struct player_datum *player_get(long index){struct player_datum *p=player
 static struct unit_datum *unit_try_and_get(long index){unsigned long i=DATUM_INDEX_TO_ABSOLUTE_INDEX(index);return i<4&&unit_handles[i]==index?&units[i]:NULL;}
 static int network_game_server_get_state(struct network_game_server *s,void *unused){(void)unused;return s->state;}
 static struct network_game *network_game_server_get_game(struct network_game_server *s){return &s->game;}
-static boolean custom_edition_menu_team_request(struct network_game_server *s, struct network_game_server_client_machine *m, word *msg, short n){return FALSE;}
+static int ce, ce_switches;
+static boolean custom_edition_cache_tags_loaded(void){return ce;}
+static boolean server_team_switch_request(long index, short team){
+    if (index != player_handles[1] || team != 1) abort();
+    ce_switches++;
+    return TRUE;
+}
 static boolean mcc_level_name(char const *s){return !strncmp(s,"mcc_maps\\",9);}
 static boolean decode_network_game_message(void *out,void const *wire,short *size,short *type,short *version,int cls){
  (void)wire;(void)size;decoded++;if(*type!=16||*version!=12||cls!=3)exit(80);memcpy(out,&request,sizeof(request));return !bad_decode;
@@ -135,7 +141,9 @@ _game_engine_message_double_kill,_game_engine_message_five_kills_in_row,_game_en
 #define _object_type_biped 0
 ''' + structure(own, "mcc_team_respawn") + r'''
 static struct mcc_team_respawn mcc_team_respawns[HALO_PORT_MAXIMUM_NETWORK_PLAYERS];
-''' + function((ROOT / "port/linux/game/server_team_switch.c").read_text(), "server_team_switch_message") + '\n' + '\n'.join(function(own, n) for n in ["mcc_ui_teams_reset", "mcc_ui_team_respawn_track", "mcc_ui_team_respawn_damage", "mcc_ui_team_respawn_death",
+''' + function((ROOT / "port/linux/game/server_team_switch.c").read_text(), "server_team_switch_message") + '\n' + '\n'.join(
+        function((ROOT / "port/linux/game/custom_edition_menu_session.inl").read_text(), n)
+        for n in ("custom_edition_menu_team_move", "custom_edition_menu_team_request")) + '\n' + '\n'.join(function(own, n) for n in ["mcc_ui_teams_reset", "mcc_ui_team_respawn_track", "mcc_ui_team_respawn_damage", "mcc_ui_team_respawn_death",
         "mcc_ui_team_balance_allows", "mcc_ui_team_move", "mcc_ui_team_request"]) + '\n' + function(
         native, "network_game_server_handle_message_client_player_settings_request") + '\n' + function(
         slayer, "slayer_engine_player_killed_player") + '\n' + function(engine, "game_engine_player_killed") + '\n' + \
@@ -175,6 +183,11 @@ int main(int argc,char **argv){
     players[1].quit_out_of_game_time=NONE;engine_callbacks.player_killed_player=slayer_engine_player_killed_player;
     global_variant.universal_variant.respawn_time=120;
     request.team_index=1;
+    if(!strncmp(test,"ce-",3)){
+        ce=1;mcc=0;strcpy(server.game.map.name,"custom_maps\\alpha");
+        if(!strcmp(test,"ce-balanced"))server.game.variant_options.auto_team_balance=1;
+        if(!strcmp(test,"ce-wrong-controller"))request.controller_index=2;
+    }
     if(!strcmp(test,"non-mcc"))mcc=0;
     if(!strcmp(test,"non-namespace"))strcpy(server.game.map.name,"custom_maps\\x");
     if(!strcmp(test,"pregame"))server.state=0;
@@ -239,6 +252,7 @@ int main(int argc,char **argv){
         }
         return 0;
     }
+    if(ce){CHECK(ce_switches==(!strcmp(test,"ce-valid"))&&!kill_count&&!legacy,21);return 0;}
     if(!strcmp(test,"pregame")){CHECK(legacy==1&&send_count==1&&!kill_count,5);return 0;}
     CHECK(!memcmp(&before,&server.game,sizeof(before))&&!memcmp(prior,players,sizeof(prior))&&!kill_count,6);
     if(!strcmp(test,"non-mcc")||!strcmp(test,"non-namespace")||!strcmp(test,"postgame"))CHECK(legacy==1,7);
@@ -258,7 +272,7 @@ int main(int argc,char **argv){
     return executable
 
 
-@pytest.mark.parametrize("case", ["valid", "dead", "non-mcc", "non-namespace", "pregame", "postgame", "no-teams",
+@pytest.mark.parametrize("case", ["valid", "ce-valid", "ce-balanced", "ce-wrong-controller", "dead", "non-mcc", "non-namespace", "pregame", "postgame", "no-teams",
     "campaign", "unjoined", "malformed", "short", "negative", "minimum", "oversized", "wrong-packet", "machine", "controller", "bad-team", "bad-slot", "unknown-slot", "name", "color", "icon",
     "unknown-live", "already-team", "balance", "death-neutral", "death-unload", "death-non-mcc", "death-client",
     "death-new-player", "death-new-unit", "death-deleted-unit", "death-no-flag", "death-other-killer", "death-real-suicide", "death-no-engine"])

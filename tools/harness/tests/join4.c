@@ -1,6 +1,6 @@
 #include "harness.h"
 
-enum { MAXIMUM_LOCAL_PLAYERS = 4, _join4_choosing = 1, _join4_selected };
+enum { MAXIMUM_LOCAL_PLAYERS = 4, _join4_away = 0, _join4_choosing, _join4_selected };
 static struct { int state[4], keyboard_held; } join4;
 static int playing[4], added[4], resets, space, keyboard_alone, pads;
 

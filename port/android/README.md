@@ -343,7 +343,7 @@ starts on them turns the view instead.
 
 The app keeps the layout in its own preferences, not in `config.toml`.
 Removing the app's data or the app removes the layout.
-Layout files now use version 4 and still accept versions 1â€“3. OpenCE version-4
+Layout files now use version 4 and still accept versions 1–3. OpenCE version-4
 files without GulchCE's cheat gesture field use the three-finger default. Imported
 Options positions are bounded and rescaled to the display. Drawn controls
 accept touches in Android's edge-gesture area; empty-space edge swipes
@@ -363,8 +363,8 @@ stops gyro input.
 | Setting | Default | Environment variable |
 | --- | --- | --- |
 | `input.gyro_aim` | `"legacy"` | `HALO_GYRO_AIM` |
-| `input.gyro_sensitivity_horizontal` | `1.0` (0.25â€“10) | `HALO_GYRO_SENSITIVITY_HORIZONTAL` |
-| `input.gyro_sensitivity_vertical` | `1.0` (0.25â€“10) | `HALO_GYRO_SENSITIVITY_VERTICAL` |
+| `input.gyro_sensitivity_horizontal` | `1.0` (0.25–10) | `HALO_GYRO_SENSITIVITY_HORIZONTAL` |
+| `input.gyro_sensitivity_vertical` | `1.0` (0.25–10) | `HALO_GYRO_SENSITIVITY_VERTICAL` |
 | `input.gyro_invert_horizontal` | `false` | `HALO_GYRO_INVERT_HORIZONTAL` |
 | `input.gyro_invert_vertical` | `false` | `HALO_GYRO_INVERT_VERTICAL` |
 

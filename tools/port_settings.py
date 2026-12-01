@@ -816,8 +816,7 @@ def _button(name: str, caption: int, handlers: list) -> list:
     return _widget(name, pairs, handlers + ['<on event="left_mouse" run="mouse emit accept event"/>'])
 
 
-def _screen(folder: str, spec: dict, rows: list, list_inputs: list, list_handlers: list, extra: list,
-            screen_children=()) -> list:
+def _screen(folder: str, spec: dict, rows: list, list_inputs: list, list_handlers: list, extra: list) -> list:
     """a screen: its header, the list of rows (with the help line as its
     description), and the buttons"""
     base = folder if folder.startswith("main_menu/") else f"{PE}/{folder}"
@@ -828,7 +827,7 @@ def _screen(folder: str, spec: dict, rows: list, list_inputs: list, list_handler
                       ("bitmap", spec.get("background_bitmap", "bitmaps/gradient"))],
                      ['<on event="b" back="true"/>', '<on event="back" back="true"/>',
                       f'<child{attributes([("widget", f"{base}/{header}")])}/>',
-                      f'<child{attributes([("widget", f"{base}/options_menu")])}/>', *screen_children])
+                      f'<child{attributes([("widget", f"{base}/options_menu")])}/>'])
     header_style = [("bitmap", header_bitmap)] if not spec.get("title") else [
         ("type", "text"), ("text", spec["title"]), ("font", "ui\\large_ui"), ("color", "#FFFFFFFF"), ("text_y", 18)]
     lines += _widget(f"{base}/{header}", [("controller", 1), ("left", 35), ("top", spec.get("header_top", 11)), ("width", 605), ("height", 59),

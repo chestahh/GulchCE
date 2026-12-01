@@ -105,7 +105,7 @@ def test_invite_reaches_host(program, family, tmp_path):
                 pytest.fail(first)
             pytest.skip(first)
         assert first.startswith("invite halo://join/"), first + (tmp_path / "host.log").read_text()
-        join = subprocess.Popen([str(program), "join", first.split()[1], family], cwd=tmp_path,
+        join = subprocess.Popen([str(program), "join", *first.split()[1:], family], cwd=tmp_path,
                                 stdout=subprocess.PIPE, stderr=join_log, text=True, env=environment)
         joined, joined_log = _wait(join, "join", tmp_path)
         hosted, hosted_log = _wait(host, "host", tmp_path)

@@ -641,3 +641,63 @@ static int infection_enabled(void) { return infected; }
 }
 """
     compile_run(tmp_path, code)
+
+
+def test_existing_pause_rows_receive_permissions_without_layout_changes(tmp_path):
+    source = read("port/linux/game/menu_tags.c")
+    code = COMMON + r"""
+struct tag_reference { long index; };
+struct tag_block { long count; void *address; };
+struct ui_widget_child_reference { struct tag_reference widget_tag; short vertical_offset; };
+struct ui_widget_definition { int type, action, disabled; struct tag_block child_widgets; };
+struct cache_file_tag_instance { int unused; };
+enum { _widget_type_column_list = 1, PAUSE_FUNCTION_CHOOSE_TEAM, PAUSE_FUNCTION_RESTART, PAUSE_FUNCTION_NEW_GAME };
+static struct ui_widget_definition widgets[6];
+static struct tag_block collection_tags;
+static int hosting, teams;
+static struct { int coop, first_index; } build = {0, 6};
+#define tag_loaded(...) 6
+#define ui_function_named(...) 1
+#define global_network_game_server_get() (hosting ? &build : NULL)
+#define mcc_cache_tags_loaded() 0
+#define custom_edition_cache_tags_loaded() 1
+#define tag_get(group,index) ((index) == 6 ? (void *)&collection_tags : (void *)&widgets[index])
+#define custom_edition_pause_has_settings(...) 1
+#define pause_rebuild(...) (abort(),0)
+#define pause_quit_button(...) 0
+#define pause_list_patch(...) 0 /* Settings and Choose Team already authored. */
+#define DATUM_INDEX_TO_ABSOLUTE_INDEX(i) (i)
+#define pause_team_enabled() teams
+#define definition_runs(w,f,d) ((w)->action == (f))
+#define pause_button_disable(w) ((w)->disabled = 1)
+#define custom_edition_pause_center(...) (abort(),0)
+#define pause_box_stock(...) (abort(),0)
+#define pause_box_child(...) (abort(),0)
+#define pause_box_redraw(...) (abort(),0)
+#define pause_box_fit(...) abort()
+#define platform_log(...) ((void)0)
+"""
+    code += function(source, "pause_restrict") + "\n" + function(source, "pause_patch") + r"""
+int main(void)
+{
+    struct tag_reference screen = {0};
+    struct ui_widget_child_reference list = {{1}, 42}, rows[] = {{{2},0},{{3},28},{{4},56},{{5},84}};
+    collection_tags.count = 1; collection_tags.address = &screen;
+    widgets[0].child_widgets.count = 1; widgets[0].child_widgets.address = &list;
+    widgets[1].type = _widget_type_column_list;
+    widgets[1].child_widgets.count = 4; widgets[1].child_widgets.address = rows;
+    widgets[2].action = PAUSE_FUNCTION_CHOOSE_TEAM;
+    widgets[3].action = PAUSE_FUNCTION_RESTART;
+    widgets[4].action = PAUSE_FUNCTION_NEW_GAME;
+    for (hosting = 0; hosting < 2; hosting++) for (teams = 0; teams < 2; teams++) {
+        int i;
+        for (i = 2; i <= 5; i++) widgets[i].disabled = 0;
+        pause_patch(NULL);
+        assert(widgets[2].disabled == !teams && widgets[3].disabled == !hosting);
+        assert(widgets[4].disabled == !hosting && !widgets[5].disabled);
+        assert(list.vertical_offset == 42 && widgets[1].child_widgets.address == rows);
+    }
+    return 0;
+}
+"""
+    compile_run(tmp_path, code)

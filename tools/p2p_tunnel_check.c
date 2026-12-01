@@ -418,15 +418,67 @@ static int wait_connected(void)
 	return connected;
 }
 
+/* A maximum-size game datagram must cross the negotiated tunnel intact.
+   On IPv6 this exercises splitting and reassembly in both directions. */
+static unsigned short swap_port(unsigned short port)
+{
+    return (unsigned short)((port >> 8) | (port << 8));
+}
+
+static int game_socket(unsigned short *port)
+{
+    struct sockaddr_in address;
+    int length = sizeof(address);
+    int socket = posix_socket(AF_INET, SOCK_DGRAM, 0);
+    memset(&address, 0, sizeof(address));
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = 0x0100007FUL;
+    if (socket < 0 || posix_socket_bind(socket, &address, sizeof(address)) < 0 ||
+        posix_socket_getsockname(socket, &address, &length) < 0 ||
+        posix_socket_set_nonblocking(socket, 1) < 0)
+        return -1;
+    *port = address.sin_port;
+    p2p_socket_port(socket, 0, 0, *port);
+    return socket;
+}
+
+static int datagram_exchange(int socket, unsigned short local, unsigned long host, unsigned short remote)
+{
+    unsigned char payload[1395], received[sizeof(payload) + 1];
+    struct sockaddr_in peer;
+    int tick, index;
+    for (index = 0; index < (int)sizeof(payload); index++)
+        payload[index] = (unsigned char)(index ^ (index >> 8));
+    for (tick = 0; tick < 100; tick++)
+    {
+        int length = sizeof(peer);
+        int bytes;
+        if (host && !(tick % 10))
+            p2p_send_datagram(local, host, remote, payload, sizeof(payload));
+        bytes = posix_socket_recvfrom(socket, received, sizeof(received), 0, &peer, &length);
+        if (bytes >= 0)
+        {
+            if (bytes != sizeof(payload) || memcmp(received, payload, sizeof(payload)))
+                return 0;
+            return host || posix_socket_sendto(socket, received, bytes, 0, &peer, length) == bytes;
+        }
+        Sleep(50);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
 	int hosting = argc == 3 && !strcmp(argv[1], "host");
-	int joining = argc == 4 && !strcmp(argv[1], "join");
+	int joining = argc == 5 && !strcmp(argv[1], "join");
+
+	int socket;
+	unsigned short local_port;
 
 	setvbuf(stdout, NULL, _IONBF, 0);
 	if (!hosting && !joining)
 	{
-		printf("usage: p2p_tunnel_check host <ipv4|ipv6|any> | join <invite> <ipv4|ipv6|any>\n");
+		printf("usage: p2p_tunnel_check host <ipv4|ipv6|any> | join <invite> <game-port> <ipv4|ipv6|any>\n");
 		return 2;
 	}
 	family = argv[argc - 1];
@@ -437,6 +489,8 @@ int main(int argc, char **argv)
 		printf("SKIP this machine offers no %s address\n", family);
 		return 0;
 	}
+	socket = game_socket(&local_port);
+	if (socket < 0) return 1;
 	if (hosting)
 	{
 		char link[P2P_LINK_SIZE];
@@ -451,13 +505,18 @@ int main(int argc, char **argv)
 			printf("FAIL no invite\n");
 			return 1;
 		}
-		printf("invite %s\n", link);
+		printf("invite %s %u\n", link, (unsigned int)swap_port(local_port));
 		if (!wait_connected())
 		{
 			printf("FAIL the joiner never reached this host\n");
 			return 1;
 		}
 		printf("connected %s\n", connected_line);
+		if (!datagram_exchange(socket, local_port, 0, 0))
+		{
+			printf("FAIL host datagram\n");
+			return 1;
+		}
 		Sleep(LINGER_SECONDS * 1000);
 		printf("PASS\n");
 		return 0;
@@ -482,6 +541,11 @@ int main(int argc, char **argv)
 		if (!p2p_peer_reached(host, &virtual_address) || !p2p_peer_endpoint_text(virtual_address, text, sizeof(text)))
 		{
 			printf("FAIL the host's real address is not known\n");
+			return 1;
+		}
+		if (!datagram_exchange(socket, local_port, virtual_address, swap_port((unsigned short)atoi(argv[3]))))
+		{
+			printf("FAIL joiner datagram\n");
 			return 1;
 		}
 		real = p2p_peer_endpoint_address(virtual_address);

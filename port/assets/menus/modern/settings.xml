@@ -4726,7 +4726,7 @@
 	<widget name="modern/network/maps/5/list_item_0_map_kind_spinner" type="spinner" width="296" height="24" flags="left_right_tabs_items" string_list="main_menu/new_select/var_map_kinds" font="ui\large_ui" color="#FF2896FF" align="center" text_y="0" list_flags="items_from_strings" header_bitmap="bitmaps/arrow_sm_left" footer_bitmap="bitmaps/arrow_sm_right" header_bounds="5 -12 17 -6" footer_bounds="5 296 17 302" left="0" top="0" text_x="0">
 		<on event="left_mouse" run="mouse spinner 1wide click" />
 	</widget>
-	<widget name="modern/network/maps/6/list_item_1" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/6/list_item_1" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
@@ -4734,55 +4734,55 @@
 	</widget>
 	<widget name="modern/network/maps/7/list_item_text" type="text" controller="1" width="312" height="24" font="ui\large_ui" color="#FF2896FF" align="left" text_flags="no_focus_test" text_y="0" flags="" left="0" top="0" text_x="0">
 	</widget>
-	<widget name="modern/network/maps/15/list_item_2" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/15/list_item_2" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/16/list_item_3" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/16/list_item_3" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/17/list_item_4" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/17/list_item_4" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/18/list_item_5" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/18/list_item_5" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/19/list_item_6" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/19/list_item_6" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/20/list_item_7" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/20/list_item_7" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/21/list_item_8" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/21/list_item_8" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/22/list_item_9" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/22/list_item_9" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/maps/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/maps/23/list_item_10" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/23/list_item_10" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
@@ -4793,12 +4793,12 @@
 		<child widget="modern/network/maps/25/mp_map_select_button_ok" x="328" y="0" />
 		<child widget="modern/network/maps/26/common_button_back" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/maps/25/mp_map_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/25/mp_map_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="emit custom activation event" />
 		<on event="start" run="emit custom activation event" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/maps/26/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/maps/26/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -4884,7 +4884,7 @@
 	<widget name="modern/network/gametypes/5/list_item_0_chooser_spinner" type="spinner" controller="1" width="296" height="24" flags="left_right_tabs_items" string_list="main_menu/gametype_select/var_gametype_banks" font="ui\large_ui" color="#FF2896FF" align="center" text_y="0" list_flags="items_from_strings" header_bitmap="bitmaps/arrow_sm_left" footer_bitmap="bitmaps/arrow_sm_right" header_bounds="5 -12 17 -6" footer_bounds="5 296 17 302" left="0" top="0" text_x="0">
 		<on event="left_mouse" run="mouse spinner 1wide click" />
 	</widget>
-	<widget name="modern/network/gametypes/6/list_item_1" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/6/list_item_1" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
@@ -4892,55 +4892,55 @@
 	</widget>
 	<widget name="modern/network/gametypes/7/list_item_text" type="text" controller="1" width="312" height="24" font="ui\large_ui" color="#FF2896FF" align="left" text_flags="no_focus_test" text_y="0" flags="" left="0" top="0" text_x="0">
 	</widget>
-	<widget name="modern/network/gametypes/15/list_item_2" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/15/list_item_2" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/16/list_item_3" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/16/list_item_3" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/17/list_item_4" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/17/list_item_4" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/18/list_item_5" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/18/list_item_5" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/19/list_item_6" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/19/list_item_6" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/20/list_item_7" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/20/list_item_7" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/21/list_item_8" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/21/list_item_8" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/22/list_item_9" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/22/list_item_9" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/gametypes/7/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/gametypes/23/list_item_10" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/23/list_item_10" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
@@ -4951,12 +4951,12 @@
 		<child widget="modern/network/gametypes/25/gametype_select_button_ok" x="328" y="0" />
 		<child widget="modern/network/gametypes/26/common_button_back" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/gametypes/25/gametype_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/25/gametype_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="emit custom activation event" />
 		<on event="start" run="emit custom activation event" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/gametypes/26/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/gametypes/26/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -5162,17 +5162,17 @@
 		<child widget="modern/network/server/43/button_ok" x="328" y="0" />
 		<child widget="modern/network/server/44/common_button_cancel" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/server/42/button_bots" type="text" width="124" height="26" bitmap="modern/button" text="BOTS" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/server/42/button_bots" type="text" width="124" height="26" bitmap="modern/button" text="BOTS" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" open="main_menu/settings_select/player_setup/player_profile_edit/network_setup/bots/bots_screen" />
 		<on event="start" open="main_menu/settings_select/player_setup/player_profile_edit/network_setup/bots/bots_screen" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/server/43/button_ok" type="text" width="124" height="26" bitmap="modern/button" text="START GAME" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/server/43/button_ok" type="text" width="124" height="26" bitmap="modern/button" text="START GAME" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="ss start game" open="main_menu/multiplayer_type_select/lobby/lobby_screen" />
 		<on event="start" run="ss start game" open="main_menu/multiplayer_type_select/lobby/lobby_screen" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/server/44/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/server/44/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -5241,7 +5241,7 @@
 	<widget name="modern/network/session/12/button_bar" type="column_list" width="588" height="26" flags="pass_unhandled_to_focused_child left_right_tabs_items" left="0" top="0">
 		<child widget="modern/network/session/13/common_button_cancel" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/session/13/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/session/13/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -5290,49 +5290,49 @@
 		<child widget="modern/network/lobby/18/lobby_button_bar" y="414" x="26" />
 		<data input="port frontend multiplayer update" />
 	</widget>
-	<widget name="modern/network/lobby/3/list_item_0" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/3/list_item_0" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
 	<widget name="modern/network/lobby/4/list_item_text" type="text" controller="1" width="312" height="24" font="ui\large_ui" color="#FF2896FF" align="left" text_flags="no_focus_test" text_y="0" flags="" left="0" top="0" text_x="0">
 	</widget>
-	<widget name="modern/network/lobby/8/list_item_1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/8/list_item_1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/9/list_item_2" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/9/list_item_2" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/10/list_item_3" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/10/list_item_3" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/11/list_item_4" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/11/list_item_4" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/12/list_item_5" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/12/list_item_5" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/13/list_item_6" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/13/list_item_6" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/14/list_item_7" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/14/list_item_7" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/15/list_item_8" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/15/list_item_8" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/16/list_item_9" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/16/list_item_9" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/lobby/17/list_item_10" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/17/list_item_10" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="left right" run="swap player team" />
 		<child widget="modern/network/lobby/4/list_item_text" x="12" y="3" />
 	</widget>
@@ -5343,27 +5343,27 @@
 		<child widget="modern/network/lobby/22/lobby_button_leave" x="354" y="0" />
 		<child widget="modern/network/lobby/23/lobby_button_bots" y="0" x="471" />
 	</widget>
-	<widget name="modern/network/lobby/19/lobby_button_team" type="text" width="111" height="26" bitmap="modern/button" text="SWITCH TEAM" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/19/lobby_button_team" type="text" width="111" height="26" bitmap="modern/button" text="SWITCH TEAM" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="swap player team" />
 		<on event="start" run="swap player team" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/lobby/20/lobby_button_start" type="text" width="111" height="26" bitmap="modern/button" text="START NOW" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/20/lobby_button_start" type="text" width="111" height="26" bitmap="modern/button" text="START NOW" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="net game speed start" />
 		<on event="start" run="net game speed start" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/lobby/21/lobby_button_add" type="text" width="111" height="26" bitmap="modern/button" text="ADD PLAYER" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/21/lobby_button_add" type="text" width="111" height="26" bitmap="modern/button" text="ADD PLAYER" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port lobby add player" open="main_menu/multiplayer_type_select/lobby/join4_screen" />
 		<on event="start" run="port lobby add player" open="main_menu/multiplayer_type_select/lobby/join4_screen" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/lobby/22/lobby_button_leave" type="text" width="111" height="26" bitmap="modern/button" text="LEAVE" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/22/lobby_button_leave" type="text" width="111" height="26" bitmap="modern/button" text="LEAVE" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/lobby/23/lobby_button_bots" type="text" width="111" height="26" bitmap="modern/button" text="BOTS" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/lobby/23/lobby_button_bots" type="text" width="111" height="26" bitmap="modern/button" text="BOTS" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="created" run="port bots host entry" />
 		<on event="a" open="main_menu/settings_select/player_setup/player_profile_edit/network_setup/bots/bots_screen" />
 		<on event="start" open="main_menu/settings_select/player_setup/player_profile_edit/network_setup/bots/bots_screen" />
@@ -5424,17 +5424,17 @@
 		<child widget="modern/network/preview/6/preview_button_add" x="328" y="0" />
 		<child widget="modern/network/preview/7/preview_button_back" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/preview/5/preview_button_join" type="text" width="124" height="26" bitmap="modern/button" text="JOIN GAME" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/preview/5/preview_button_join" type="text" width="124" height="26" bitmap="modern/button" text="JOIN GAME" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port lobby preview join" />
 		<on event="start" run="port lobby preview join" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/preview/6/preview_button_add" type="text" width="124" height="26" bitmap="modern/button" text="ADD PLAYER" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/preview/6/preview_button_add" type="text" width="124" height="26" bitmap="modern/button" text="ADD PLAYER" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port lobby add player" open="main_menu/multiplayer_type_select/lobby/join4_screen" />
 		<on event="start" run="port lobby add player" open="main_menu/multiplayer_type_select/lobby/join4_screen" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/preview/7/preview_button_back" type="text" width="124" height="26" bitmap="modern/button" text="BACK" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/preview/7/preview_button_back" type="text" width="124" height="26" bitmap="modern/button" text="BACK" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit accept event" />
@@ -5577,17 +5577,17 @@
 		<child widget="modern/network/bots/31/button_ok" x="328" y="0" />
 		<child widget="modern/network/bots/32/common_button_cancel" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/bots/30/button_defaults" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="3" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/bots/30/button_defaults" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="3" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port settings defaults" />
 		<on event="start" run="port settings defaults" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/bots/31/button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/bots/31/button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port bots settings save" back="true" />
 		<on event="start" run="port bots settings save" back="true" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/bots/32/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/bots/32/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -5669,17 +5669,17 @@
 		<child widget="modern/network/sharing/18/button_ok" x="328" y="0" />
 		<child widget="modern/network/sharing/19/common_button_cancel" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/sharing/17/button_defaults" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="3" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/sharing/17/button_defaults" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="3" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port settings defaults" />
 		<on event="start" run="port settings defaults" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/sharing/18/button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/sharing/18/button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port settings save" back="true" />
 		<on event="start" run="port settings save" back="true" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/sharing/19/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/sharing/19/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -5743,17 +5743,17 @@
 		<child widget="modern/network/mcc_packages/14/button_ok" x="328" y="0" />
 		<child widget="modern/network/mcc_packages/15/common_button_cancel" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/mcc_packages/13/button_defaults" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="3" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/mcc_packages/13/button_defaults" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="3" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port settings defaults" />
 		<on event="start" run="port settings defaults" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/mcc_packages/14/button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/mcc_packages/14/button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port settings save" back="true" />
 		<on event="start" run="port settings save" back="true" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/mcc_packages/15/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/mcc_packages/15/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -5886,12 +5886,12 @@
 		<child widget="modern/network/coop/34/coop_options_button_ok" x="328" y="0" />
 		<child widget="modern/network/coop/35/common_button_cancel" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/coop/34/coop_options_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/coop/34/coop_options_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port setup options save" back="true" />
 		<on event="start" run="port setup options save" back="true" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/coop/35/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/coop/35/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -5984,12 +5984,12 @@
 		<child widget="modern/network/voice/22/voice_options_button_ok" x="328" y="0" />
 		<child widget="modern/network/voice/23/common_button_cancel" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/voice/22/voice_options_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/voice/22/voice_options_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="port setup options save" back="true" />
 		<on event="start" run="port setup options save" back="true" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/voice/23/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/voice/23/common_button_cancel" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="2" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -6040,7 +6040,7 @@
 	<widget name="modern/network/campaign/4/list_item_0_map_kind_spinner" type="spinner" width="296" height="24" flags="left_right_tabs_items" string_list="main_menu/new_select/var_map_kinds" font="ui\large_ui" color="#FF2896FF" align="center" text_y="0" list_flags="items_from_strings" header_bitmap="bitmaps/arrow_sm_left" footer_bitmap="bitmaps/arrow_sm_right" header_bounds="5 -12 17 -6" footer_bounds="5 296 17 302" left="0" top="0" text_x="0">
 		<on event="left_mouse" run="mouse spinner 1wide click" />
 	</widget>
-	<widget name="modern/network/campaign/5/list_item_1" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/5/list_item_1" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
@@ -6048,55 +6048,55 @@
 	</widget>
 	<widget name="modern/network/campaign/6/list_item_text" type="text" controller="1" width="312" height="24" font="ui\large_ui" color="#FF2896FF" align="left" text_flags="no_focus_test" text_y="0" flags="" left="0" top="0" text_x="0">
 	</widget>
-	<widget name="modern/network/campaign/14/list_item_2" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/14/list_item_2" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/15/list_item_3" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/15/list_item_3" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/16/list_item_4" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/16/list_item_4" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/17/list_item_5" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/17/list_item_5" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/18/list_item_6" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/18/list_item_6" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/19/list_item_7" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/19/list_item_7" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/20/list_item_8" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/20/list_item_8" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/21/list_item_9" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/21/list_item_9" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
 		<child widget="modern/network/campaign/6/list_item_text" x="12" y="3" />
 	</widget>
-	<widget name="modern/network/campaign/22/list_item_10" controller="1" width="336" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/22/list_item_10" controller="1" height="26" bitmap="modern/row" font="ui\large_ui" color="#FF2896FF" align="center" text_y="3" width="336" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="single prev cl item activated" />
 		<on event="start" run="single prev cl item activated" />
 		<on event="left_mouse" run="mouse emit accept event" />
@@ -6107,12 +6107,12 @@
 		<child widget="modern/network/campaign/24/solo_level_select_button_ok" x="328" y="0" />
 		<child widget="modern/network/campaign/25/common_button_back" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/campaign/24/solo_level_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/24/solo_level_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="emit custom activation event" />
 		<on event="start" run="emit custom activation event" />
 		<on event="left_mouse" run="mouse emit accept event" />
 	</widget>
-	<widget name="modern/network/campaign/25/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/campaign/25/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />
@@ -6172,22 +6172,22 @@
 		<child widget="modern/network/difficulty/6/difficulty_select_button_bar" y="414" x="26" />
 		<data input="port frontend multiplayer update" />
 	</widget>
-	<widget name="modern/network/difficulty/2/kindergarten_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags=" nifty_fx" align="center">
+	<widget name="modern/network/difficulty/2/kindergarten_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags="nifty_fx" align="center">
 		<on event="left_mouse" run="mouse emit accept event" />
 		<on event="a" run="difficulty item select" />
 		<on event="start" run="difficulty item select" />
 	</widget>
-	<widget name="modern/network/difficulty/3/normal_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" string_index="1" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags=" nifty_fx" align="center">
+	<widget name="modern/network/difficulty/3/normal_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" string_index="1" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags="nifty_fx" align="center">
 		<on event="left_mouse" run="mouse emit accept event" />
 		<on event="a" run="difficulty item select" />
 		<on event="start" run="difficulty item select" />
 	</widget>
-	<widget name="modern/network/difficulty/4/hard_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" string_index="2" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags=" nifty_fx" align="center">
+	<widget name="modern/network/difficulty/4/hard_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" string_index="2" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags="nifty_fx" align="center">
 		<on event="left_mouse" run="mouse emit accept event" />
 		<on event="a" run="difficulty item select" />
 		<on event="start" run="difficulty item select" />
 	</widget>
-	<widget name="modern/network/difficulty/5/impossible_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" string_index="3" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags=" nifty_fx" align="center">
+	<widget name="modern/network/difficulty/5/impossible_difficulty_item" type="text" controller="1" left="0" top="0" width="336" height="26" bitmap="modern/row" string_list="main_menu/difficulty_select/difficulty_options" string_index="3" font="ui\large_ui" color="#FF0080FF" text_x="0" text_y="3" flags="nifty_fx" align="center">
 		<on event="left_mouse" run="mouse emit accept event" />
 		<on event="a" run="difficulty item select" />
 		<on event="start" run="difficulty item select" />
@@ -6197,7 +6197,7 @@
 		<child widget="modern/network/difficulty/7/difficulty_select_button_ok" x="328" y="0" />
 		<child widget="modern/network/difficulty/8/common_button_back" x="458" y="0" />
 	</widget>
-	<widget name="modern/network/difficulty/7/difficulty_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/difficulty/7/difficulty_select_button_ok" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" string_index="1" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="set difficulty" />
 		<on event="start" run="set difficulty" />
 		<on event="a" run="main menu switch to solo game" branch="true" />
@@ -6205,7 +6205,7 @@
 		<on event="left_mouse" run="mouse emit accept event" />
 		<conditional widget="main_menu/multiplayer_type_select/server_settings/server_settings_screen" if_failed="true" />
 	</widget>
-	<widget name="modern/network/difficulty/8/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags=" nifty_fx" left="0" top="0">
+	<widget name="modern/network/difficulty/8/common_button_back" type="text" width="124" height="26" bitmap="modern/button" string_list="strings/common_button_captions" font="ui\small_ui" color="#FFFFFFFF" align="center" text_y="3" flags="nifty_fx" left="0" top="0">
 		<on event="a" run="mouse emit back event" />
 		<on event="start" run="mouse emit back event" />
 		<on event="left_mouse" run="mouse emit back event" />

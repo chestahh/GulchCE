@@ -102,7 +102,8 @@ def append(doc):
                     if re.match(r"list_item_\d", n) or n.startswith("op_") or n.endswith("_difficulty_item"):
                         put(c, x=28, y=110+30*index)
                         put(target, left=0, top=0, width=336, height=26, bitmap="modern/row")
-                        target.set("flags", target.get("flags", "") + " nifty_fx")
+                        if "nifty_fx" not in target.get("flags", "").split():
+                            target.set("flags", (target.get("flags", "") + " nifty_fx").strip())
                         role(target, "row")
                         if n.endswith("_difficulty_item"):
                             put(target, text_x=0, text_y=3, align="center", font="ui\\large_ui")
@@ -146,7 +147,8 @@ def append(doc):
                     put(c, x=588-slot*(count-i), y=0)
                     button = by_name[c.get("widget")]
                     put(button, left=0, top=0, width=slot-6, height=26, bitmap="modern/button", text_y=3, font="ui\\small_ui")
-                    button.set("flags", button.get("flags", "")+" nifty_fx")
+                    if "nifty_fx" not in button.get("flags", "").split():
+                        button.set("flags", (button.get("flags", "") + " nifty_fx").strip())
                     role(button, "button")
             for c in w.findall("child"):
                 if leaf(c.get("widget")).endswith("button_bar"):
