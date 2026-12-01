@@ -433,7 +433,7 @@ jobs:
           fi
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
           sudo apt-get update -q
-          sudo apt-get install -y -q ninja-build ccache clang python3-pytest mosquitto
+          sudo apt-get install -y -q ninja-build ccache clang python3-pytest mosquitto gcc-multilib
 
       - uses: actions/cache@v4
         with:
@@ -476,6 +476,23 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/playwright/node_modules" node port/web/tests/webrtc_native.mjs chromium firefox
           source ~/emsdk/emsdk_env.sh
           NODE_PATH="$RUNNER_TEMP/playwright/node_modules" node port/web/tests/mcc_storage.mjs chromium firefox
+
+      - name: Test native IPv4 and IPv6 invites on an isolated network
+        run: |
+          python3 configure.py
+          sudo unshare --net bash -se <<'NETWORK'
+          ip link set lo up
+          ip link add game0 type dummy
+          ip link set game0 up
+          ip addr add 192.0.2.1/24 dev game0
+          ip -6 addr add 2001:db8:825::1/64 dev game0 nodad
+          sudo -u "$SUDO_USER" bash -se <<'TEST'
+          mosquitto -p 21883 &
+          broker=$!
+          trap 'kill "$broker"' EXIT
+          HARNESS_BROKERS=127.0.0.1:21883 HARNESS_REQUIRE_IPV6=1 /usr/bin/python3 -m pytest -q tools/test_p2p_tunnel.py
+          TEST
+          NETWORK
 
       - name: Compile cache
         run: ccache --show-stats

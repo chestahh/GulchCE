@@ -101,6 +101,8 @@ def test_invite_reaches_host(program, family, tmp_path):
         first = host.stdout.readline().strip()
         if first.startswith("SKIP"):
             host.wait()
+            if family == "ipv6" and environment.get("HARNESS_REQUIRE_IPV6"):
+                pytest.fail(first)
             pytest.skip(first)
         assert first.startswith("invite halo://join/"), first + (tmp_path / "host.log").read_text()
         join = subprocess.Popen([str(program), "join", first.split()[1], family], cwd=tmp_path,
