@@ -841,6 +841,10 @@ static struct
 	byte kind;
 } network_game_client_advertised_versions[MAXIMUM_NETWORK_ADVERTISED_GAMES];
 
+/* port: a direct join starts with the shared OpenCE profile. Discovery
+   may select the current base version for a host advertising it. */
+static word network_game_client_join_version = HALO_PORT_CROSSPLAY_VERSION;
+
 struct network_game_client network_game_client_dont_use_directly;
 boolean allow_out_of_sync = FALSE;
 boolean network_game_client_dont_use_directly_in_use = FALSE;
@@ -2156,6 +2160,8 @@ boolean network_game_client_initiate_join_game(
 				camera_version = network_game_client_advertised_versions[advertised_index].version;
 				break;
 			}
+		network_game_client_join_version = camera_version == HALO_PORT_NETWORK_VERSION ?
+			HALO_PORT_NETWORK_VERSION : HALO_PORT_CROSSPLAY_VERSION;
 		third_person_session_client_begin(camera_version); /* port: host state owns loopback mode */
 	}
 	client->join_in_progress = TRUE;
@@ -3007,7 +3013,7 @@ static boolean network_game_client_idle_joining(
 				word camera_join[THIRD_PERSON_PROTOCOL_JOIN_MAX / sizeof(word)]; /* port: required camera admission */
 
 				csmemset(&join_game_request, 0, sizeof(join_game_request));
-				join_game_request.network_version = HALO_PORT_NETWORK_VERSION; /* port: explicit shared agreement */
+				join_game_request.network_version = network_game_client_join_version; /* port: explicit shared agreement */
 				network_game_generate_local_machine_name(join_game_request.machine_name);
 				csmemcpy(
 					join_game_request.join_token,

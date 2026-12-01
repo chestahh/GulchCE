@@ -42,6 +42,22 @@ enum
 	LINGER_SECONDS = 5,
 };
 
+/* The tunnel check has no linked account or crash diagnostics. */
+int player_link_needed_master(void) { return 0; }
+void player_link_binding(const unsigned char *secret, unsigned char *binding)
+{
+    (void)secret;
+    memset(binding, 0, P2P_SHA256_SIZE);
+}
+#ifdef _WIN32
+void mcc_memory_log_startup(void) {}
+/* The game renames its Xbox API wrappers. This 32-bit Windows check uses
+   kernel32's threads and handles directly. */
+#pragma comment(linker, "/alternatename:_halo_xbox_CreateThread@24=_CreateThread@24")
+#pragma comment(linker, "/alternatename:_halo_xbox_WaitForSingleObject@8=_WaitForSingleObject@8")
+#pragma comment(linker, "/alternatename:_halo_xbox_CloseHandle@4=_CloseHandle@4")
+#endif
+
 static const char *family = "any";
 static volatile int connected;
 static char connected_line[512];

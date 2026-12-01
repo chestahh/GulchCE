@@ -13,6 +13,9 @@ state. The widget dispatcher and the network server call into their owner here.
 struct widget_instance;
 struct event_record;
 struct network_game_server;
+struct network_game_server_client_machine;
+boolean custom_edition_menu_team_request(struct network_game_server *server,
+    struct network_game_server_client_machine *machine, word *message, short size);
 
 /* event numbers stored in Halo PC widget definitions */
 enum

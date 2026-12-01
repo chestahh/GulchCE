@@ -85,6 +85,7 @@ static struct player_datum *player_get(long index){struct player_datum *p=player
 static struct unit_datum *unit_try_and_get(long index){unsigned long i=DATUM_INDEX_TO_ABSOLUTE_INDEX(index);return i<4&&unit_handles[i]==index?&units[i]:NULL;}
 static int network_game_server_get_state(struct network_game_server *s,void *unused){(void)unused;return s->state;}
 static struct network_game *network_game_server_get_game(struct network_game_server *s){return &s->game;}
+static boolean custom_edition_menu_team_request(struct network_game_server *s, struct network_game_server_client_machine *m, word *msg, short n){return FALSE;}
 static boolean mcc_level_name(char const *s){return !strncmp(s,"mcc_maps\\",9);}
 static boolean decode_network_game_message(void *out,void const *wire,short *size,short *type,short *version,int cls){
  (void)wire;(void)size;decoded++;if(*type!=16||*version!=12||cls!=3)exit(80);memcpy(out,&request,sizeof(request));return !bad_decode;
@@ -105,8 +106,8 @@ static boolean network_game_server_send_game_data_pregame(struct network_game_se
  * The separate server_team_switch harness exercises those callbacks. */
 static void server_team_switch_damage(long player,long unit,boolean no_statistics)
 {(void)player;(void)unit;(void)no_statistics;}
-static void server_team_switch_player_killed(long *killer,long *object,long dead,boolean *friendly)
-{(void)killer;(void)object;(void)dead;(void)friendly;}
+static boolean server_team_switch_player_killed(long *killer,long *object,long dead,boolean *friendly)
+{(void)killer;(void)object;(void)dead;(void)friendly;return FALSE;}
 static void server_team_switch_player_dead(long dead){(void)dead;}
 /* Native game-engine and Slayer callbacks below run unchanged. */
 static struct {struct {int respawn_time,respawn_time_growth,suicide_penalty,teams;}universal_variant;}global_variant;
@@ -134,8 +135,8 @@ _game_engine_message_double_kill,_game_engine_message_five_kills_in_row,_game_en
 #define _object_type_biped 0
 ''' + structure(own, "mcc_team_respawn") + r'''
 static struct mcc_team_respawn mcc_team_respawns[HALO_PORT_MAXIMUM_NETWORK_PLAYERS];
-''' + '\n'.join(function(own, n) for n in ["mcc_ui_teams_reset", "mcc_ui_team_respawn_track", "mcc_ui_team_respawn_damage", "mcc_ui_team_respawn_death",
-        "mcc_ui_team_balance_allows", "mcc_ui_team_request"]) + '\n' + function(
+''' + function((ROOT / "port/linux/game/server_team_switch.c").read_text(), "server_team_switch_message") + '\n' + '\n'.join(function(own, n) for n in ["mcc_ui_teams_reset", "mcc_ui_team_respawn_track", "mcc_ui_team_respawn_damage", "mcc_ui_team_respawn_death",
+        "mcc_ui_team_balance_allows", "mcc_ui_team_move", "mcc_ui_team_request"]) + '\n' + function(
         native, "network_game_server_handle_message_client_player_settings_request") + '\n' + function(
         slayer, "slayer_engine_player_killed_player") + '\n' + function(engine, "game_engine_player_killed") + '\n' + \
         'static void no_statistics_death(long object_index, struct damage_data *damage)\n' + no_statistics_branch + r'''

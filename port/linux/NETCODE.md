@@ -551,6 +551,13 @@ revert or saved-game load reads the config again, and the new values are
 sent again then. It ships with
 the rest of version 43, which stays 43.
 
+GulchCE version 45 adds authenticated split datagrams on a negotiated native
+IPv6 tunnel. Both peers must exchange IPv6 candidates before using this path.
+The game packet layout and MCC package agreement are shared with OpenCE 44.
+Crossplay hosts advertise 44, including in signed lobby listings. A client
+uses 44 for direct joins and matches a discovered base host of 44 or 45.
+The separate third-person envelope still requires its exact camera version.
+
 Version 44 unifies MCC offers under Map Sharing and lets a receiver satisfy
 omitted base resources with its own validated local files. Message layouts
 are unchanged; the changed sharing agreement requires matching peers.

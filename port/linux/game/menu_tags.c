@@ -2257,9 +2257,9 @@ static void pause_patch(struct cache_file_tag_instance *instances)
 			quit = pause_quit_button(list, quit_function);
 			if (quit == NONE || patched_list != NONE)
 				continue;
+			added = pause_list_patch(instances, list, quit, host, authored_settings, &grow);
 			if (custom_edition_cache_tags_loaded())
 				pause_restrict(list, host);
-			added = pause_list_patch(instances, list, quit, host, authored_settings, &grow);
 			if (!added)
 				return;
 			buttons = list->child_widgets.count;

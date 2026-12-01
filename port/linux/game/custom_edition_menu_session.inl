@@ -133,3 +133,17 @@ boolean pc_menu_new_game_apply(void)
 	memset(&ce_new_game, 0, sizeof(ce_new_game));
 	return applied;
 }
+
+static void custom_edition_menu_team_move(struct network_game *game, struct player_datum *player, long index, short team)
+{
+    (void)player;
+    if (!game->variant_options.auto_team_balance)
+        server_team_switch_request(index, team);
+}
+
+boolean custom_edition_menu_team_request(struct network_game_server *server,
+    struct network_game_server_client_machine *machine, word *message, short size)
+{
+    return custom_edition_cache_tags_loaded() && !mcc_cache_tags_loaded() &&
+        server_team_switch_message(server, machine, message, size, custom_edition_menu_team_move);
+}

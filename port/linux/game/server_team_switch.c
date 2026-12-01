@@ -43,6 +43,7 @@ the hooks find none.
 #include "game/game_engine.h"
 #include "game/players.h"
 #include "memory/data.h"
+#include "networking/network_messages.h"
 #include "networking/network_game_globals.h"
 #include "networking/network_game_manager.h"
 #include "networking/network_server_manager.h"
@@ -377,4 +378,55 @@ boolean server_team_switch_request(
 		return FALSE;
 	team_switch_start_move(player, player_index, team, TRUE);
 	return TRUE;
+}
+
+/* Both map menus use the existing authenticated player settings packet. */
+boolean server_team_switch_message(struct network_game_server *server,
+    struct network_game_server_client_machine *machine, word *message, short size,
+    void (*apply)(struct network_game *game, struct player_datum *player, long index, short team))
+{
+    struct network_game *game;
+    struct network_player request, unchanged;
+    struct network_player *current;
+    struct player_datum *player;
+    struct data_iterator iterator;
+    short packet_type = _message_client_player_settings_request;
+    short packet_version = HALO_PORT_NETWORK_GAME_MESSAGE_VERSION;
+    long machine_index, slot;
+    /* Server state 1 is a running round. No pregame/postgame interception. */
+    if (!server || network_game_server_get_state(server, NULL) != 1) return FALSE;
+    game = network_game_server_get_game(server);
+    if (!game) return FALSE;
+    if (!global_scenario || global_scenario->type != 1 ||
+        !game->variant.universal_variant.teams || !machine || !message || size <= (short)sizeof(word))
+        return TRUE;
+    /* Wire version byte + all 32 player bytes + packet type + word header. */
+    if (size != sizeof(struct network_player) + 4 ||
+        ((unsigned char const *)message)[size - 1] != _message_client_player_settings_request) return TRUE;
+    size -= sizeof(word);
+    if (!decode_network_game_message(&request, message + 1, &size,
+            &packet_type, &packet_version, 3) ||
+        packet_type != _message_client_player_settings_request) return TRUE;
+    slot = request.player_list_index;
+    if (!network_game_server_get_client_machine(server, machine, &machine_index) ||
+        !VALID_INDEX(machine_index, NUMBEROF(game->machines))) return TRUE;
+    if (!VALID_INDEX(slot, NUMBEROF(game->players)) || request.machine_index != machine_index ||
+        !VALID_INDEX(request.controller_index, 4) || !VALID_INDEX(request.team_index, 2)) return TRUE;
+    current = &game->players[slot];
+    if (!network_player_is_valid(current)) return TRUE;
+    unchanged = request;
+    unchanged.team_index = current->team_index;
+    /* Includes name, icon, color, machine, controller and exact player slot. */
+    if (memcmp(&unchanged, current, sizeof(unchanged))) return TRUE;
+    data_iterator_new(&iterator, player_data);
+    while ((player = (struct player_datum *)data_iterator_next(&iterator)) != NULL) {
+        struct network_player *identity = &player->network_player_data;
+        if (player->quit_out_of_game || identity->player_list_index != slot ||
+            identity->machine_index != machine_index ||
+            identity->controller_index != request.controller_index) continue;
+        if (player->team_index == request.team_index) return TRUE;
+        apply(game, player, iterator.datum_index, request.team_index);
+        return TRUE;
+    }
+    return TRUE;
 }

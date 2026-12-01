@@ -76,7 +76,11 @@ on a vehicle rides it (a unit's state carries the deck it stands on, the map's
 riding choice has its own message: port/linux/NETCODE.md).
 Version 44: MCC package offers are automatic under Map Sharing, and a joiner
 may satisfy omitted base resources with its own validated local files. */
-#define HALO_PORT_NETWORK_VERSION 44
+/* Version 45 adds split tunnel datagrams on mutually negotiated native IPv6.
+   An OpenCE crossplay session advertises 44 and uses its game messages. */
+#define HALO_PORT_NETWORK_VERSION 45
+#define HALO_PORT_CROSSPLAY_VERSION 44
+#define HALO_PORT_BASE_VERSION_PLAYS(v) ((v) == HALO_PORT_CROSSPLAY_VERSION || (v) == HALO_PORT_NETWORK_VERSION)
 /* ... the advertisement's reserved bytes: the version (a little-endian word),
 then flags, then the game's kind (an OpenCE gametype's mode, and Hardcore:
 port/linux/game/game_modes.h's game_modes_kind), for the server browser */
