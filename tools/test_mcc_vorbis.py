@@ -3,7 +3,7 @@
 Generated streams have two residue passes: an empty vector book followed by a
 nonzero vector book. This catches the original decoder's premature residue exit
 as well as error suppression that would return the wrong PCM. No game audio is
-included. The fixture also decodes through the ordinary pull API used by CE.
+included. The fixture also links the unchanged legacy decoder alongside MCC.
 """
 from pathlib import Path
 import os
@@ -191,6 +191,7 @@ int main(int argc,char **argv) {
                     "-I", str(ROOT / "port/linux/game"),
                     "-I", str(ROOT / "port/third_party/stb_vorbis"), str(source),
                     str(ROOT / "port/linux/game/mcc_vorbis.c"),
+                    str(ROOT / "port/third_party/stb_vorbis/stb_vorbis.c"),
                     *([] if os.name == "nt" else ["-lm"]), "-o", str(exe)], check=True, capture_output=True)
     return exe
 

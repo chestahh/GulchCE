@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .linux_build import (EXPAT_SOURCES as LINUX_EXPAT_SOURCES, GAME_BASE_FLAGS, LINUX_PROFILE, MBEDTLS_DIR,
-                          MINIUPNPC_DIR, OPTIMISATION, PLATFORM_WARNING_FLAGS, THIRD_PARTY_INCLUDES,
+                          MINIUPNPC_DIR, OPTIMISATION, PLATFORM_WARNING_FLAGS, STB_VORBIS_SOURCE, THIRD_PARTY_INCLUDES,
                           WINDOWS_PROFILE, XDK_INCLUDE, common_third_party_objects, compile_launcher,
                           configuration_defines, game_defines_and_includes, game_sources, lto_mode, march_flag,
                           mbedtls_sources, miniupnpc_sources, pgo_mode, pgo_profile, profile_use_flags, quote_path,
@@ -406,6 +406,7 @@ def generate_windows_build(n: Writer, sln: Any) -> None:
             if source.as_posix() == "port/linux/game/menu_functions.c":
                 flags += " " + updater_defines(getattr(sln, "port_release", False))
             add_object(source, flags)
+        add_object(STB_VORBIS_SOURCE, game_cflags)
 
         linux_platform = Path(linux_config["platform_sources"])
         platform_cflags = " ".join([

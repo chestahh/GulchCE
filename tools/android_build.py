@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional
 
 from .linux_build import (EXPAT_DIR, EXPAT_SOURCES, GAME_FLAGS, KCP_DIR, LINUX_PROFILE, MBEDTLS_DIR, MINIUPNPC_DEFINES,
                           MINIUPNPC_DIR, MONOCYPHER_DIR, MONOCYPHER_SOURCES, MUSL_MATH_DIR, NO_BUILTIN_WCS_FLAGS,
-                          THIRD_PARTY_INCLUDES, TOML_DIR, XDK_INCLUDE, ZLIB_DEFINES, ZLIB_DIR,
+                          STB_VORBIS_SOURCE, THIRD_PARTY_INCLUDES, TOML_DIR, XDK_INCLUDE, ZLIB_DEFINES, ZLIB_DIR,
                           ZLIB_SOURCES, compile_launcher, configuration_defines, game_defines_and_includes,
                           game_sources, mbedtls_sources, miniupnpc_sources, musl_math_sources, opus_cflags,
                           opus_sources, pgo_mode, pgo_profile, profile_use_flags, updater_defines, xdk_headers)
@@ -455,6 +455,7 @@ def generate_android_build(n: Writer, sln: Any) -> None:
             cflags += " " + updater_defines(getattr(sln, "port_release", False))
         objects.append(guest_object(source, cflags))
     objects.append(guest_object(PORT_DIR / "guest/dynamic_lighting_disabled.c", game_cflags))
+    objects.append(guest_object(STB_VORBIS_SOURCE, game_cflags))
 
     # the platform layer shared with Linux, and the guest runtime
     platform_cflags = " ".join([

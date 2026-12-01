@@ -43,7 +43,7 @@ from typing import Any, Dict, List, Optional
 
 from .android_build import VARIADIC_PROTOTYPE_FILES
 from .embed_assets import hud_assets_build, hud_configure_inputs
-from .linux_build import (GAME_FLAGS, NO_BUILTIN_WCS_FLAGS, THIRD_PARTY_INCLUDES, XDK_INCLUDE,
+from .linux_build import (GAME_FLAGS, NO_BUILTIN_WCS_FLAGS, STB_VORBIS_SOURCE, THIRD_PARTY_INCLUDES, XDK_INCLUDE,
                           common_third_party_objects, compile_launcher, configuration_defines,
                           game_defines_and_includes, game_sources, quote_path, updater_defines, xdk_headers)
 from .ninja_syntax import Writer
@@ -232,6 +232,7 @@ def generate_web_build(n: Writer, sln: Any) -> None:
         if source.as_posix() == "port/linux/game/menu_functions.c":
             cflags += " " + updater_defines(release)
         add_object(source, cflags)
+    add_object(STB_VORBIS_SOURCE, game_cflags)
 
     # ---------- the platform layer and the web runtime
 
