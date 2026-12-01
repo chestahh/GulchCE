@@ -48,6 +48,7 @@ def generated(fault=None):
         [re.search(r'^static ' + name + r';$', render, re.M).group() for name in
          [r'struct interpolated_object \*interpolated_objects',
           r'struct interpolated_camera interpolated_cameras\[MAXIMUM_LOCAL_PLAYERS\]',
+          'boolean interpolation_cut_pending', 'long interpolation_cut_tick = NONE',
           'long interpolation_tick', 'long interpolation_frame', 'boolean interpolation_rendering',
           'boolean interpolation_drawing', r'struct observer_result carried_cameras\[MAXIMUM_LOCAL_PLAYERS\]',
           r'struct carried_rider carried_riders\[HALO_PORT_MAXIMUM_NETWORK_PLAYERS\]',
