@@ -1,6 +1,7 @@
 # Staged network co-op rewrite plan
 
-Status updated 15 November 2026. **M1 and rewrite implementation remain
+Status updated 2 December 2026 against GulchCE testing `6f89fe520`.
+**M1 and rewrite implementation remain
 unauthorized.** The user authorized rebasing and publishing the investigation
 as `network-coop-rewrite` for CI. See the [current M0 gate review](coop_m0_status.md)
 for the current revision, validation boundaries and outstanding blockers.
@@ -121,7 +122,10 @@ Preserve C89, 32-bit ABI, deterministic-maths and Android guest-import rules.
   damage, run scripts twice, allocate gameplay objects or send duplicate events.
 - Cross-peer agreement is explicit. Raise `HALO_PORT_NETWORK_VERSION` for
   changed wire data or simulation agreements. Revalidate version/fixtures at
-  each such phase; do not retain version 44 merely because a build is private.
+  each such phase. Testing distinguishes the advertised OpenCE 44 game
+  profile, native version 45 transport negotiation, and the exact camera
+  envelope. Bind incompatible rewrite semantics before admission and keep
+  ordinary OpenCE 44 sessions interoperable.
   The exact future numbers are assigned against the then-current upstream.
 - Old clients are refused before gameplay when incompatible. Retaining an
   old local path does not promise compatibility with old binaries.
@@ -195,6 +199,28 @@ join/revert/restart tests. M5's early gate covers the implemented domains;
 its full gate is rerun with every domain through M10 and at M11/M12.
 
 ### M0 — Inventory, expected behavior and baseline
+
+#### Changes inherited from GulchCE testing on 2 December
+
+Use the following behaviors as regression gates when replacing their owners.
+The November runtime reports and desktop budgets remain pinned to their
+original builds. The [gate review](coop_m0_status.md) records the new base
+and the checks performed on it.
+
+| Milestones | Behavior on the new base | Acceptance check |
+| --- | --- | --- |
+| M2/M11 transport and admission | Crossplay hosts advertise 44. Direct joins start with 44, discovery can match a base host of 44 or 45, and mutually negotiated native IPv6 can split datagrams. Camera negotiation has its own exact version. See [NETCODE.md, Versions](../port/linux/NETCODE.md). | Exercise discovery and direct join in both host directions with a baseline OpenCE peer. Test native IPv4, native IPv6 with split datagrams and path changes, and browser/native WebRTC. Check gameplay agreement across these paths and rejection of incompatible rewrite sessions. |
+| M2/M3/M5/M10 join and recovery | A checkpoint boundary and snapshot end can arrive in one read. The client still owes its identity and build. A new player also needs current chat settings. A machine held for a map download can sit out the start. MCC joiners can obtain a whole Workshop item, including on Android. | Cover boundary/end together and across frames. Check the host receives identity/build and the joiner receives current policy. Start with a downloading peer, verify the active roster progresses, then check later admission, package identity and failed-load cleanup through the existing content owner. |
+| M3/M5/M8 items and attachments | A scripted attachment can reach a joining client while its child is off-map, already attached, or held in a unit inventory. Dropped or ejected objects outside the map have a separate deactivation path. See [network_coop.c](../port/linux/game/network_coop.c) and [the attachment fixture](../tools/harness/tests/test_coop_attach_off_map.py). | Exercise reattachment and duplicate delivery around inventory updates and restore. Check parent, inventory owner, visibility and map membership on each peer. Retain off-map drop coverage. |
+| M4/M5/M6 world transitions | Testing checks outside-map state when recovering a stranded player beside a teammate. A continuous script can hold a reverse switch while a player occupies the volume that guarded the forward switch. Branch, tick and reconnect boundaries matter. See [the BSP fixture](../tools/harness/tests/test_coop_script_bsp_switch.py). | Keep upstream's straddled-volume, unrelated-script and ordinary crossing controls. Retest the bare A50 switch with and without a player established in the destination, then run the authored lift and check ship placement, collision and subsequent progress for each peer. Keep the A10/C10 door traversal tests independent. |
+| M5/M9 checkpoints and HUD | A pending save can be held during a skippable cinematic and can time out. A dead object's navigation marker is suppressed while its retained association allows a revert to revive it. | Exercise vote, timeout and load during the cinematic. Kill, revert and delete a marked target. Check both rendered HUDs and repeated sends so a dead marker stays quiet and a revived target regains its marker. |
+| M6/M7/M9 riders and presentation | Testing reconciles riders on client-driven vehicles, distinguishes full corrections from blends, and drives client-side vehicle recording animation along the host's path. Cinematic camera cuts and the optional Xbox framing also changed. | Exercise a remote driver and rider across corrections, camera cuts and restore. Check seat/deck relationships and world poses separately from visible rotor/wheel animation, camera snapping and framing on each peer. Retain [the rider fixture](../tools/harness/tests/test_rider_glide.py). |
+| M5/M10 campaign lifecycle | After a win the host can start the prepared next mission from the lobby. Upstream records A30 to A50 using Start Now in `508d75c6f`. Final campaign completion can legitimately return to the main menu. The ordinary pause handlers still reject restart/revert during network co-op. | Distinguish an intermediate win, terminal win, explicit restart and checkpoint revert. Check next-map identity, host action, roster and playable input on both peers. Keep MCC manifest progression and MCC pause dispatch in their owners. |
+
+The upstream BSP runtime example in `30cce1d96` used Operation Purgepoint
+x05. A50's authored lift and the intermittent A10/C10 door reports still
+need their own observations. A successful BSP switch alone cannot establish
+that the lift delivered both players to the intended part of the ship.
 
 **Recorded work (12 November 2026):** See the [M0 inventory and baseline](coop_m0.md),
 [source index](coop_m0_inventory.md) and [numerical results](coop_m0_results.json).

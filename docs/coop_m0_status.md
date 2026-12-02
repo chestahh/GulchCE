@@ -1,5 +1,29 @@
 # M0 gate review and publication status
 
+**2 December 2026.** The current investigation base is GulchCE
+`origin/testing` at `6f89fe520fb118c065adf667ac5bf2c46497b102`.
+All 19 patches from the previous published head `41b6f45d8` replayed
+without conflicts. Git range-diff matched each patch to its predecessor.
+The [roadmap update](coop_rewrite_plan.md#changes-inherited-from-gulchce-testing-on-2-december)
+records the upstream behaviors and the milestones that must preserve them.
+
+On the replayed head `38c430f58`, the lexical inventory found 61 distributed
+messages, 35 session messages, 12 co-op event kinds and 313 engine hook
+references (previously 312). The additional reference is the
+`network_coop_active` check in `players_coop_script_bsp_switch_allowed`.
+The campaign diagnostic source generator completed.
+On Windows, 308 focused checks passed across the investigation tools, console
+guard, checkpoint recovery, scripted BSP switching, postgame lobby, off-map
+attachments/drops, vehicle recordings, HUD markers and cinematic save timing.
+These are source and harness checks. The latest campaign runtime observations
+and desktop budgets still describe their November revisions.
+
+The full M0 exit still requires a disposition for Linux and Android campaign
+runtime and for performance outside the measured two-peer desktop workloads.
+All 19 domains remain in scope. M1 awaits separate authorization.
+
+## November baseline record
+
 15 November 2026. The investigation branch is now `network-coop-rewrite`,
 rebased onto GulchCE testing `4595247ae6649c6efbc9baf99124f979ebef3a38`.
 Its rebased investigation head is `91f8629d599864ec8801b617d5d0b864bfd4d2c6`.
