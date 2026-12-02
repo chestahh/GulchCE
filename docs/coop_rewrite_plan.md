@@ -122,9 +122,11 @@ Preserve C89, 32-bit ABI, deterministic-maths and Android guest-import rules.
   damage, run scripts twice, allocate gameplay objects or send duplicate events.
 - Cross-peer agreement is explicit. Raise `HALO_PORT_NETWORK_VERSION` for
   changed wire data or simulation agreements. Revalidate version/fixtures at
-  each such phase. Testing distinguishes the advertised OpenCE 44 game
-  profile, native version 45 transport negotiation, and the exact camera
-  envelope. Bind incompatible rewrite semantics before admission and keep
+  each such phase. Protocol 44 is the intended baseline for GulchCE and
+  OpenCE crossplay. The pinned testing commit `6f89fe520` still defines
+  native version 45 in [halo_port_limits.h](../port/linux/include/halo_port_limits.h).
+  The maintainer identified that bump as an error and is reverting it to 44.
+  Bind incompatible rewrite semantics before admission and keep
   ordinary OpenCE 44 sessions interoperable.
   The exact future numbers are assigned against the then-current upstream.
 - Old clients are refused before gameplay when incompatible. Retaining an
@@ -209,7 +211,7 @@ and the checks performed on it.
 
 | Milestones | Behavior on the new base | Acceptance check |
 | --- | --- | --- |
-| M2/M11 transport and admission | Crossplay hosts advertise 44. Direct joins start with 44, discovery can match a base host of 44 or 45, and mutually negotiated native IPv6 can split datagrams. Camera negotiation has its own exact version. See [NETCODE.md, Versions](../port/linux/NETCODE.md). | Exercise discovery and direct join in both host directions with a baseline OpenCE peer. Test native IPv4, native IPv6 with split datagrams and path changes, and browser/native WebRTC. Check gameplay agreement across these paths and rejection of incompatible rewrite sessions. |
+| M2/M11 transport and admission | Use 44 as the network protocol baseline. The pinned implementation also negotiates native IPv6 transport capabilities and checks the camera envelope separately. | On the corrected testing revision, verify advertisement, discovery and direct joins at 44 with each build hosting. Check how peers negotiate IPv6 split datagrams and fall back when the peer lacks that capability. Exercise native IPv4, IPv6 path changes and browser/native WebRTC, and verify incompatible rewrite sessions are refused before play. |
 | M2/M3/M5/M10 join and recovery | A checkpoint boundary and snapshot end can arrive in one read. The client still owes its identity and build. A new player also needs current chat settings. A machine held for a map download can sit out the start. MCC joiners can obtain a whole Workshop item, including on Android. | Cover boundary/end together and across frames. Check the host receives identity/build and the joiner receives current policy. Start with a downloading peer, verify the active roster progresses, then check later admission, package identity and failed-load cleanup through the existing content owner. |
 | M3/M5/M8 items and attachments | A scripted attachment can reach a joining client while its child is off-map, already attached, or held in a unit inventory. Dropped or ejected objects outside the map have a separate deactivation path. See [network_coop.c](../port/linux/game/network_coop.c) and [the attachment fixture](../tools/harness/tests/test_coop_attach_off_map.py). | Exercise reattachment and duplicate delivery around inventory updates and restore. Check parent, inventory owner, visibility and map membership on each peer. Retain off-map drop coverage. |
 | M4/M5/M6 world transitions | Testing checks outside-map state when recovering a stranded player beside a teammate. A continuous script can hold a reverse switch while a player occupies the volume that guarded the forward switch. Branch, tick and reconnect boundaries matter. See [the BSP fixture](../tools/harness/tests/test_coop_script_bsp_switch.py). | Keep upstream's straddled-volume, unrelated-script and ordinary crossing controls. Retest the bare A50 switch with and without a player established in the destination, then run the authored lift and check ship placement, collision and subsequent progress for each peer. Keep the A10/C10 door traversal tests independent. |
