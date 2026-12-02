@@ -66,14 +66,14 @@ void third_person_session_client_clear(void)
 unsigned int third_person_session_version(char const *map)
 {
     (void)map;
-    return third_person_session_active() ? THIRD_PERSON_PROTOCOL_VERSION : HALO_PORT_CROSSPLAY_VERSION;
+    return third_person_session_active() ? THIRD_PERSON_PROTOCOL_VERSION : HALO_PORT_NETWORK_VERSION;
 }
 
 int third_person_session_compatible(char const *map, unsigned int version, unsigned int flags)
 {
     (void)map;
     if (!(flags & HALO_PORT_ADVERTISED_DISTRIBUTED_FLAG)) return 0;
-    return HALO_PORT_BASE_VERSION_PLAYS(version) || version == THIRD_PERSON_PROTOCOL_VERSION;
+    return version == HALO_PORT_NETWORK_VERSION || version == THIRD_PERSON_PROTOCOL_VERSION;
 }
 
 /* The camera envelope carries only the ordinary OpenCE join. */
