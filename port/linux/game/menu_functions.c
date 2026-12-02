@@ -6129,7 +6129,7 @@ static void lobby_browser_game_lines(struct p2p_listing const *game, wchar_t *pl
 		text_append_word(players, size, !game->open ? _browser_word_full : _browser_word_under_way);
 	}
 	rules[0] = 0;
-	if (!HALO_PORT_BASE_VERSION_PLAYS(game->network_version))
+	if (game->network_version != HALO_PORT_NETWORK_VERSION)
 	{
 		text_append_word(rules, size, game->network_version > HALO_PORT_NETWORK_VERSION ?
 			_browser_word_newer_build : _browser_word_older_build);
@@ -6272,7 +6272,7 @@ static void lobby_browser_update(struct widget_instance *list)
 		if (index >= lobby_browser.count)
 			continue;
 		game = &lobby_browser.games[index];
-		other_version = !HALO_PORT_BASE_VERSION_PLAYS(game->network_version);
+		other_version = game->network_version != HALO_PORT_NETWORK_VERSION;
 		text_to_wide(game->name, text, ROW_TEXT_LENGTH);
 		text_set(named(row, "server_item_server_name", 0), text);
 		map_display_name(game->map, text);
@@ -6581,7 +6581,7 @@ static boolean lobby_browser_select(struct widget_instance *widget, short contro
 	if (index >= lobby_browser.count)
 		return campaign_fail();
 	game = &lobby_browser.games[index];
-	if (!HALO_PORT_BASE_VERSION_PLAYS(game->network_version))
+	if (game->network_version != HALO_PORT_NETWORK_VERSION)
 	{
 		network_game_client_tell_version(game->network_version, TRUE);
 		return campaign_fail();

@@ -2065,10 +2065,10 @@ static boolean network_game_server_handle_message_client_join_game_request(
 
 			/* port: discovery is advisory; direct joins must prove the same
 			shared recovery agreement before ordinary admission. */
-			if (!HALO_PORT_BASE_VERSION_PLAYS(join_game_request.network_version))
+			if (join_game_request.network_version != HALO_PORT_NETWORK_VERSION)
 			{
-				network_event("join requires network version %u or %u (client %u)",
-					HALO_PORT_CROSSPLAY_VERSION, HALO_PORT_NETWORK_VERSION, join_game_request.network_version);
+				network_event("join requires OpenCE network version %u (client %u)",
+					HALO_PORT_NETWORK_VERSION, join_game_request.network_version);
 				return FALSE;
 			}
 

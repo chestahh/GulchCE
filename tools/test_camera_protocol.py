@@ -21,7 +21,7 @@ def test_camera_admission(tmp_path):
     open_game = function((ROOT / "source/networking/network_server_manager.c").read_text(), "network_game_server_open_game")
     lobby = function((ROOT / "port/linux/game/menu_functions.c").read_text(), "lobby_join_reset")
     limits = (ROOT / "port/linux/include/halo_port_limits.h").read_text()
-    version = "\n".join(line for line in limits.splitlines() if line.startswith(("#define HALO_PORT_NETWORK_VERSION ", "#define HALO_PORT_CROSSPLAY_VERSION ", "#define HALO_PORT_BASE_VERSION_PLAYS(")))
+    version = re.search(r"^#define HALO_PORT_NETWORK_VERSION \d+$", limits, re.M).group()
     code = r'''
 #include <stdio.h>
 #include <string.h>
@@ -85,7 +85,7 @@ int main(void) {
     byte saved;
     int i,bytes;
 
-    CHECK(HALO_PORT_NETWORK_VERSION==45);
+    CHECK(HALO_PORT_NETWORK_VERSION==44);
     host=&server;third_person_session_host_begin();CHECK(!third_person_session_active());
     network_game_server_open_game(&server);CHECK(!third_person_session_locked());
     server.game.cooperative_flags=8; /* upstream vehicle riding survives camera policy changes */
@@ -101,6 +101,7 @@ int main(void) {
             CHECK(third_person_session_compatible(maps[family],THIRD_PERSON_PROTOCOL_VERSION,1));
             CHECK(!third_person_session_compatible(maps[family],73,9));
             CHECK(!third_person_session_compatible(maps[family],43,1));
+            CHECK(!third_person_session_compatible(maps[family],45,1));
             CHECK(!third_person_session_compatible(maps[family],32744,1));
             CHECK(!third_person_session_compatible(maps[family],32738,1));
             CHECK(!third_person_session_compatible(maps[family],32740,1));
