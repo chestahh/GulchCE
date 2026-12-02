@@ -397,13 +397,15 @@ class Map:
                  font_style_reference=NONE, pitch_ranges=1, bsp_sizes=(0x1000,), sound_compression=1,
                  model=None, bsp_material=None, shaders=(), animation_overlay=None,
                  weapon_hud=None, hud_bitmap_flags=None, in_map_bitmap=None, strings_name="test\\strings",
-                 strings=("hello", "world!"), name=b"test", tags_checksum=0, hud_digits=None):
+                 strings=("hello", "world!"), name=b"test", tags_checksum=0, hud_digits=None,
+                 ammo_numbers=None):
         self.bsp_sizes = bsp_sizes
         # the header's name and the tag data's checksum, by which Chimera's
         # map list knows a map
         self.name = name
         self.tags_checksum = tags_checksum
         self.hud_digits = hud_digits
+        self.ammo_numbers = ammo_numbers
         self.sound_compression = sound_compression
         # opt-in tags and content, so the defaults above keep their counts
         self.model = model
@@ -574,6 +576,17 @@ class Map:
                 tag_data.u16(address_of["test\\in map bitmap"] + 6, self.hud_bitmap_flags)
                 hud_bitmap_index = [name for _, name, _ in tags].index("test\\in map bitmap")
             address_of["test\\weapon hud"] = add_weapon_hud(tag_data, self.weapon_hud, hud_bitmap_index)
+            if self.ammo_numbers:
+                hud = address_of["test\\weapon hud"]
+                tag_data.u16(hud + 0x3C, 1)
+                numbers = tag_data.reserve(0xA0 * len(self.ammo_numbers))
+                tag_data.block(hud + 0x78, len(self.ammo_numbers), numbers)
+                for i, (state, x, y, digits, view, scaling) in enumerate(self.ammo_numbers):
+                    element = numbers + 0xA0 * i
+                    tag_data.put(element, struct.pack("<3H", state, 2, view))  # stale runtime bit
+                    tag_data.put(element + 0x24, struct.pack("<hh", x, y))
+                    tag_data.u16(element + 0x30, scaling)
+                    tag_data.put(element + 0x68, bytes([digits, 1, 0]))
         for tag_index, (group_name, name, external) in enumerate(tags):
             if name in address_of:
                 tag_data.u32(instances + tag_index * 0x20 + 0x14, address_of[name])
@@ -1122,6 +1135,28 @@ def test_bigass_open_digit_metrics_and_meter_identity(report_tool, tmp_path, nam
     assert metrics == ((8, 7, 0, 0, 3, 4) if matched else (16, 14, 0, 0, 6, 7))
     flags = u16_at(tags, cache.addresses["test\\in map bitmap"] + 6)
     assert bool(flags & (1 << 4)) == matched
+
+
+@pytest.mark.parametrize("name, inner, advance, expected", [
+    (b"unlisted", (1, 76, 37, 2, 0, 4), 14, True),
+    (b"renamed", (1, 76, 38, 2, 0, 4), 14, True),
+    (b"already_spaced", (1, 76, 37, 2, 0, 4), 7, False),
+    (b"different_row", (1, 76, 57, 2, 0, 4), 14, False),
+    (b"independent_view", (1, 76, 37, 2, 2, 4), 14, False),
+    (b"same_anchor", (1, 48, 37, 2, 0, 4), 14, False),
+    (b"other_magazine", (5, 76, 37, 2, 0, 4), 14, False),
+    (b"stock_scale", (1, 76, 37, 2, 0, 0), 14, False),
+])
+def test_ce_ammo_number_spacing(report_tool, tmp_path, name, inner, advance, expected):
+    cache = Map(name=name, weapon_hud=[((1, 1), 0)] * 3, hud_digits=(16, advance, 0, 0, 6, 7),
+                ammo_numbers=[(0, 48, 37, 3, 0, 4), inner, (2, 76, 37, 2, 0, 4)])
+    result, _, tags = converted(report_tool, cache, tmp_path)
+    assert result == 0
+    numbers, = struct.unpack_from("<I", tags, cache.addresses["test\\weapon hud"] - BASE + 0x7C)
+    flags = [u16_at(tags, numbers + i * 0xA0 + 2) for i in range(3)]
+    assert flags == ([2, 2, 0] if expected else [0, 0, 0])
+    assert u16_at(tags, numbers + 0x24) == 48
+    assert u16_at(tags, numbers + 0xA0 + 0x24) == inner[1]
 
 
 SCORE_HINT = 'Hold "%s" for score'

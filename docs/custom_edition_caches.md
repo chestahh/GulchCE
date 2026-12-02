@@ -401,6 +401,12 @@ drawn size. These corrections apply with High-Res HUD on or off and are
 matched by both map name and tag checksum; unrelated CE, Xbox and MCC
 maps do not acquire them. No unrelated v3 shader or Lua flags are inherited.
 
+Other CE maps can exhibit overlapping numeric ammo fields even with the
+correct digit artwork. The CE loader now checks the positions of paired
+magazine and reserve numbers and corrects their spacing when half-size
+digits fit the authored layout. See the [HUD reader's guide](reading/hud_corrections.md)
+for the selection rule and an example.
+
 CE warning crosshair states (ammo, heat and reload) draw in HUD coordinates,
 without the FOV or passenger-camera transform used by aiming reticles.
 For `old_widescreen_fix` maps, nonzero warning offsets also retain
