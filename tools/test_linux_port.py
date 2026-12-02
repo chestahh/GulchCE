@@ -867,8 +867,15 @@ def riding_version_check(text):
 
 
 RIDING_CHECKS["version"] = riding_version_check
-RIDING_CONTROLS["version-lowered"] = ("limits", None, "#define HALO_PORT_NETWORK_VERSION 45",
-                                      "#define HALO_PORT_NETWORK_VERSION 43", "version")
+
+
+def test_vehicle_riding_rejects_old_protocol():
+    text = riding_sources()
+    text["limits"], count = re.subn(r"(?m)^#define HALO_PORT_NETWORK_VERSION \d+$",
+                                    "#define HALO_PORT_NETWORK_VERSION 43", text["limits"])
+    assert count == 1
+    with pytest.raises(AssertionError):
+        riding_version_check(text)
 
 RIDING_MCC_GUARD = "\tif (mcc_script_effects_host_movement())\n\t\treturn;\n"
 
