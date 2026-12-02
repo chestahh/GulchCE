@@ -819,7 +819,7 @@ SERVER_SETUP_CONTROLS = {
     "riding-row-after-team": ('f"{VEHICLE_EDIT}/op_team": [', 'f"{VEHICLE_EDIT}/op_vehicle_presets": ['),
     "riding-label-index": ('"vehicle_riding", 9, ["ON", "OFF"]', '"vehicle_riding", 8, ["ON", "OFF"]'),
     "setup-gap-left": ("SETUP_OPTIONS_PLACE = 6", "SETUP_OPTIONS_PLACE = 7"),
-    "coop-rows-overlap": ('("height", min(28, spacing))', '("height", 28)'),
+    "coop-rows-overlap": ('("height", min(28, spacing))', '("height", spacing + 1)'),
     "coop-riding-missing": ('        ("coop_vehicle_riding", "VEHICLE RIDING:", ["ON", "OFF"], [VEHICLE_RIDING_HELP] * 2),\n', ''),
 }
 
@@ -863,11 +863,11 @@ def riding_function(text, name):
 
 
 def riding_version_check(text):
-    assert re.search(r"#define HALO_PORT_NETWORK_VERSION 44\b", text["limits"])
+    assert int(re.search(r"#define HALO_PORT_NETWORK_VERSION (\d+)", text["limits"])[1]) >= 44
 
 
 RIDING_CHECKS["version"] = riding_version_check
-RIDING_CONTROLS["version-lowered"] = ("limits", None, "#define HALO_PORT_NETWORK_VERSION 44",
+RIDING_CONTROLS["version-lowered"] = ("limits", None, "#define HALO_PORT_NETWORK_VERSION 45",
                                       "#define HALO_PORT_NETWORK_VERSION 43", "version")
 
 RIDING_MCC_GUARD = "\tif (mcc_script_effects_host_movement())\n\t\treturn;\n"

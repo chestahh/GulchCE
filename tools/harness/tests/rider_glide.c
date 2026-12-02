@@ -6,6 +6,7 @@ correction goes to its riders too. One node each, no turn. */
 #include "harness.h"
 #include <math.h>
 
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "config.inc"
 
 #define MAXIMUM_LOCAL_PLAYERS 4
@@ -134,8 +135,6 @@ static void biped_get_physics_pill(long index, real_point3d *base, real *height,
 static real game_time_get_tick_fraction(void) { return 1.0f; }
 static boolean cinematic_in_progress(void) { return in_cinematic; }
 
-static boolean interpolation_cut_pending;
-static long interpolation_cut_tick = NONE;
 static void plasma_lighting_frame_end(void) {}
 static boolean scripted_camera_moving_to_point(void) { return FALSE; }
 static void third_person_reticle_view(short index, struct observer_result const *view) {}

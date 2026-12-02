@@ -59,12 +59,10 @@ protocol version and never see the Xbox game's, or it theirs. */
 
 #define HALO_PORT_NETWORK_GAME_MESSAGE_VERSION 2
 
-/* The native builds' network code has a version of its own (an unsigned
-16-bit number): machines of different versions cannot play together, and a
-client does not join a host of another version, but tells the player which
-is newer (network_client_manager.c). A host advertises it, with its netcode,
-in its game's advertisement's reserved bytes (network_server_message_handler.c),
-which hosts built before there was a version send as zeros: version 0.
+/* A host advertises its session's 16-bit network version and netcode flags
+in the advertisement's reserved bytes (network_server_message_handler.c).
+The client checks the advertised combination before joining. Hosts built
+before versioning send zero in these bytes.
 Raise it with any change to what the machines send each other. */
 /* Version 42 integrates MCC admission/sharing and shared checkpoint, boat,
 clock and scripted-pose agreement. Every map family uses the same version.
@@ -76,7 +74,11 @@ on a vehicle rides it (a unit's state carries the deck it stands on, the map's
 riding choice has its own message: port/linux/NETCODE.md).
 Version 44: MCC package offers are automatic under Map Sharing, and a joiner
 may satisfy omitted base resources with its own validated local files. */
-#define HALO_PORT_NETWORK_VERSION 44
+/* Version 45 adds split tunnel datagrams on mutually negotiated native IPv6.
+   An OpenCE crossplay session advertises 44 and uses its game messages. */
+#define HALO_PORT_NETWORK_VERSION 45
+#define HALO_PORT_CROSSPLAY_VERSION 44
+#define HALO_PORT_BASE_VERSION_PLAYS(v) ((v) == HALO_PORT_CROSSPLAY_VERSION || (v) == HALO_PORT_NETWORK_VERSION)
 /* ... the advertisement's reserved bytes: the version (a little-endian word),
 then flags, then the game's kind (an OpenCE gametype's mode, and Hardcore:
 port/linux/game/game_modes.h's game_modes_kind), for the server browser */

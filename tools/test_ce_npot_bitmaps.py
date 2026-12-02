@@ -46,14 +46,14 @@ def implementation():
         "bitmap_mipmap_get_pixel_count", "bitmap_get_pixel_count", "bitmap_get_pixel_data_size",
         "bitmap_mipmap_get_row_pitch")]
     parts += [function(ce, name) for name in (
-        "power_of_two", "bitmap_format_drawable", "bitmap_readable", "bitmap_swizzle_possible",
+        "power_of_two", "bitmap_format_drawable", "bitmap_npot_compressed", "bitmap_readable", "bitmap_swizzle_possible",
         "custom_edition_bitmap_drawable")]
     parts += [WORLD, function(ce, "custom_edition_bitmaps_verify"),
               function(ce, "custom_edition_bitmap_pixels_arrived"),
               function(read("port/linux/game/custom_edition_cache.c"), "custom_edition_cache_contains")]
     parts += [function(cache, name) for name in (
-        "bitmap_format_to_d3d_format", "bitmap_format_to_d3d_linear_format",
-        "texture_cache_initialize_hardware_format")]
+        "bitmap_format_to_d3d_format", "bitmap_format_to_d3d_linear_format")]
+    parts += [function(ce, "custom_edition_bitmap_hardware_format"), function(cache, "texture_cache_initialize_hardware_format")]
     parts += [enum_with(gpu, "_texel_unknown,"), structure(gpu, "format_information")]
     parts += [function(gpu, name) for name in (
         "format_information", "kind_compressed", "level_dimension", "xgpu_texture_describe",
@@ -72,7 +72,7 @@ typedef unsigned long DWORD;
 typedef unsigned short word;
 typedef unsigned char byte;
 union point2d { struct {short x, y;} coordinates; long value; };
-typedef struct { DWORD Common, Data, Lock, Format, Size; } D3DBaseTexture;
+typedef struct D3DBaseTexture { DWORD Common, Data, Lock, Format, Size; } D3DBaseTexture;
 #define TRUE 1
 #define FALSE 0
 #define NONE (-1)
@@ -107,7 +107,8 @@ static struct bitmap_group *custom_edition_cache_tag_get(
 #define reordered_bitmap_index(tag,index) NONE
 #define xbox_pointer(pointer) (pointer)
 #define _custom_edition_channels_xbox 0
-#define halo_custom_edition_texels_channels(pointer,order) ((void)0)
+#define custom_edition_cache_tags_loaded() custom_edition_cache_globals.tags_loaded
+#define halo_custom_edition_texels_register(pointer,order,normalized) ((void)0)
 static struct {struct {int channel_order;} reordered_bitmaps[1];} custom_edition_bitmaps_globals;
 static int rebuilds;
 #define rasterizer_xbox_bitmap_rebuild_hardware_format(bitmap) (++rebuilds)
@@ -176,7 +177,7 @@ int main(int argc, char **argv)
         bitmap.pixels_size--; assert(!admitted(&bitmap));
         bitmap = fixture(_bitmap_format_dxt1); bitmap.mipmap_count = 1;
         bitmap.pixels_size = bitmap_get_pixel_data_size(&bitmap); assert(admitted(&bitmap));
-        desc = describe(&bitmap); assert(desc.levels == 1); /* upstream draws only the first NPOT level */
+        desc = describe(&bitmap); assert(desc.levels == 2 && xgpu_texture_face_size(&desc) == bitmap.pixels_size);
         bitmap = fixture(_bitmap_format_dxt1); bitmap.width = 201; assert(!admitted(&bitmap));
         bitmap = fixture(_bitmap_format_dxt1); bitmap.height = 111; assert(admitted(&bitmap));
         bitmap = fixture(_bitmap_format_dxt1); bitmap.width = MAXIMUM_BITMAP_WIDTH + 1;
@@ -188,21 +189,21 @@ int main(int argc, char **argv)
         bitmap.pixels_size = bitmap_get_pixel_data_size(&bitmap); assert(admitted(&bitmap));
         bitmap = fixture(_bitmap_format_dxt1); bitmap.type = _bitmap_type_cube_map;
         bitmap.width = bitmap.height = 96;
-        bitmap.pixels_size = bitmap_get_pixel_data_size(&bitmap); assert(admitted(&bitmap));
+        bitmap.pixels_size = bitmap_get_pixel_data_size(&bitmap); assert(!admitted(&bitmap));
         bitmap.type = _bitmap_type_3d; bitmap.depth = 4;
-        bitmap.pixels_size = bitmap_get_pixel_data_size(&bitmap); assert(admitted(&bitmap));
+        bitmap.pixels_size = bitmap_get_pixel_data_size(&bitmap); assert(!admitted(&bitmap));
     } else if (mode == 'o') {
         assert(custom_edition_cache_contains(&bitmap, sizeof(bitmap)));
         assert(!custom_edition_cache_contains(&bitmap, sizeof(bitmap) + 1));
         assert(!custom_edition_cache_contains((char *)&bitmap + sizeof(bitmap), 1));
         assert(!custom_edition_cache_contains((void *)~0UL, 2));
         other = bitmap; assert(!custom_edition_cache_contains(&other, sizeof(other)));
-        desc = describe(&other); assert(desc.width == 200 && desc.height == 112);
+        desc = describe(&other); assert(desc.width == 128 && desc.height == 64);
         mcc_loaded = TRUE; desc = describe(&bitmap);
-        assert(desc.width == 200 && desc.height == 112);
+        assert(desc.width == 128 && desc.height == 64);
         mcc_loaded = FALSE; custom_edition_cache_globals.tags_loaded = FALSE;
         assert(!custom_edition_cache_contains(&bitmap, sizeof(bitmap)));
-        desc = describe(&bitmap); assert(desc.width == 200 && desc.height == 112);
+        desc = describe(&bitmap); assert(desc.width == 128 && desc.height == 64);
         custom_edition_cache_globals.tags_loaded = TRUE;
         desc = describe(&bitmap); assert(desc.width == 200 && desc.height == 112);
     } else if (mode == 'p') {

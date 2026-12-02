@@ -283,6 +283,7 @@ boolean mcc_share_game_handles_message(word const *message, word size);
 void mcc_share_game_handle_message(long machine_index, word const *message, word size, boolean from_stream);
 #include "mcc_load_network.h" /* port: MCC send-only loading progress */
 #include "mcc_admission.h" /* port: MCC validation before players and precaching */
+#include "custom_edition_menu.h" /* port: port/linux/game/custom_edition_menu_session.inl */
 #include "mcc_ui_teams.h" /* port: port/linux/game/mcc_ui_teams.c */
 boolean network_map_vote_handles_message(word const *message, word size);
 void network_map_vote_handle_message(long machine_index, word const *message, word size, boolean from_stream);
@@ -2064,10 +2065,10 @@ static boolean network_game_server_handle_message_client_join_game_request(
 
 			/* port: discovery is advisory; direct joins must prove the same
 			shared recovery agreement before ordinary admission. */
-			if (join_game_request.network_version != HALO_PORT_NETWORK_VERSION)
+			if (!HALO_PORT_BASE_VERSION_PLAYS(join_game_request.network_version))
 			{
-				network_event("join requires OpenCE network version %u (client %u)",
-					HALO_PORT_NETWORK_VERSION, join_game_request.network_version);
+				network_event("join requires network version %u or %u (client %u)",
+					HALO_PORT_CROSSPLAY_VERSION, HALO_PORT_NETWORK_VERSION, join_game_request.network_version);
 				return FALSE;
 			}
 
@@ -2553,7 +2554,8 @@ static boolean network_game_server_handle_message_client_player_settings_request
 	short message_size)
 {
 	/* port: MCC's in-game picker admits only an authenticated, team-only change */
-	if (mcc_ui_team_request(server, client_machine, message, message_size))
+	if (mcc_ui_team_request(server, client_machine, message, message_size) ||
+		custom_edition_menu_team_request(server, client_machine, message, message_size))
 		return TRUE;
 	/* (port: not once the game has started: every machine loads it from
 	the settings sent with the start) */

@@ -54,6 +54,10 @@ struct player_profile {int last_single_player_map_played;};
 struct widget_instance {char const *name;struct {struct {short selected_index;struct widget_instance *extended_description;} list;} parameters;};
 static struct widget_instance spinner, description, list;
 static void map_screen_row_text(short entry,wchar_t *text){(void)entry;*text=0;}
+/* These widgets belong to MCC or the generated frontend. */
+static boolean custom_edition_menu_widget(struct widget_instance const *widget) { (void)widget; return FALSE; }
+static short ce_menu_stock_map(short entry) { (void)entry; return NONE; }
+static void custom_edition_menu_cancel_draft(void) {}
 /* Presentation belongs to the frontend module; this fixture checks map selection. */
 static void frontend_multiplayer_difficulty(struct widget_instance *widget,short chosen){(void)widget;(void)chosen;}
 static struct {short shown_level,saved_level;struct {boolean available;void *finished;} levels[10];} campaign;

@@ -104,7 +104,16 @@ with ideas from VALORANT's netcode articles, keeping the 30 Hz tick:
   none of the host's players are alive, anyone's crossing does); a client
   standing on a loading zone is told it waits for the host. A player
   outside the loaded BSP and falling for two seconds is brought back beside
-  the host, else a teammate. A dead
+  the host, else a teammate. A level's scripts switch the BSP too
+  (`switch_bsp`), for whoever stands in one of their volumes, and move no
+  one else (Operation Purgepoint's x05): in the two seconds after any
+  switch, a player it left outside the new BSP, falling or standing in the
+  void, is brought at once beside a teammate in it. And with players in two
+  volumes whose scripts switch to different BSPs, a continuous script's
+  switch back waits while anyone still stands in the volume a script
+  switched it for. The switch must run in the true arm of the player-volume
+  test or the expression following its sleep_until, in the same tick. A later
+  loading-zone transition clears the hold. A dead
   player watches a living teammate (`coop_spectate.c`) and comes back
   beside one once it is safe. With everyone dead, TEAM WIPE in Co-op
   Options (`network.coop_team_wipe`) defaults to AUTO: private games revert
@@ -542,6 +551,13 @@ revert or saved-game load reads the config again, and the new values are
 sent again then. It ships with
 the rest of version 43, which stays 43.
 
+GulchCE version 45 adds authenticated split datagrams on a negotiated native
+IPv6 tunnel. Both peers must exchange IPv6 candidates before using this path.
+The game packet layout and MCC package agreement are shared with OpenCE 44.
+Crossplay hosts advertise 44, including in signed lobby listings. A client
+uses 44 for direct joins and matches a discovered base host of 44 or 45.
+The separate third-person envelope still requires its exact camera version.
+
 Version 44 unifies MCC offers under Map Sharing and lets a receiver satisfy
 omitted base resources with its own validated local files. Message layouts
 are unchanged; the changed sharing agreement requires matching peers.
@@ -700,7 +716,12 @@ added to `bans.txt` beside `debug.txt` (a line each, as in `cheaters.txt`,
 with `ip=` and `hwid=`): the host refuses a machine joining whose address or
 hardware id is in it (a line taken out unbans). Both are as the player's
 machine tells them: anyone with administrator or root access can change
-them, and players behind one address share it. The console's `kick <player
+them, and players behind one address share it. An internet play peer the
+tunnel reaches over IPv6 is known by its /64, the network its router hands
+out, in which it picks its addresses at will: `ip=2001:db8:1:2::/64`
+(`p2p_peer_endpoint_text`, as RFC 5952 writes it; a line's IPv6 address or
+/64 matches however it is written, `2001:DB8:1:2:0::/64` or an address in it), and for the votes a stand-in address in
+240.0.0.0/4 made from it (`p2p_peer_endpoint_address`). The console's `kick <player
 name>` drops a player as `ban` does (every machine told), but adds no line
 and keeps no address out: the player may join again at once. Besides
 `bans.txt`, the host keeps out a machine dropped for cheating or banned for
@@ -779,9 +800,11 @@ machine's own scoreboard mute stays its own: it plays none of that
 machine's voice and shows none of its players' lines, and tells no one.
 The host's chat settings (`network.text_chat`: on, links allowed, or off),
 in every game, listed in the server browser or not, go to every client in
-`_distributed_message_chat_config` (one byte of flags), reliably, as they
-change and every 3 seconds. A client without them (from a host without the
-chat, or before they come) has the chat off. (Older builds keep the chat
+`_distributed_message_chat_config` (one byte of flags), reliably, after the
+joining client's initial object snapshot, whenever the settings change, and
+every 3 seconds. Until the settings arrive, the client blocks outgoing chat
+and shows "Waiting for host chat settings" if a player tries to chat.
+(Older builds keep the chat
 off in a public game a player hosts, whatever its host sends: they take no
 line from that host and send none, so their players there have no chat;
 the messages are unchanged, and the network version with them.) A client refuses a line the

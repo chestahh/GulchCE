@@ -150,7 +150,7 @@ These are MCC's resources, including its own `custom_edition` directory. Self-co
 - **Modern, Stock and Classic PC:** choose **MCC Singleplayer** or **MCC Multiplayer**, open the package and select a level.
 - **Xbox menus:** use **MCC Campaigns** on the main menu for campaigns, or **X — MCC Maps** in the multiplayer map selector.
 
-Campaign Missions uses the package's metadata for mission order and progression. Supported titles and previews appear automatically.
+Campaign Missions is on by default and uses the package's metadata for mission order and progression. Supported titles and previews appear automatically.
 
 ## Custom Edition maps
 

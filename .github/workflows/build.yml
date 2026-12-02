@@ -154,6 +154,7 @@ jobs:
           python -m pytest -q tools/test_changelog_layout.py tools/test_changelog_menu.py tools/test_gulch_build_label.py tools/test_player_notes.py tools/test_changelog_release_base.py
           python -m pytest -q tools/test_third_person.py tools/test_camera_policy.py tools/test_camera_wire.py tools/test_camera_protocol.py tools/test_third_person_director.py tools/test_coop_checkpoint.py tools/test_coop_checkpoint_recovery.py tools/test_scripted_player_pose.py tools/test_checkpoint_epoch.py tools/test_join_protocol.py
           python tools/test_checkpoint_timing.py
+          python -m pytest -q tools/test_custom_edition_ui_regressions.py
           # the dedicated server: --version, and --server without maps refused (exit code 2); its cases with
           # clients need the retail maps, and are skipped
           python -m pytest -q tools/test_dedicated_server.py tools/test_king_network_state.py
@@ -432,7 +433,7 @@ jobs:
           fi
           ~/emsdk/emsdk activate "$EMSDK_VERSION"
           sudo apt-get update -q
-          sudo apt-get install -y -q ninja-build ccache clang python3-pytest mosquitto
+          sudo apt-get install -y -q ninja-build ccache clang python3-pytest mosquitto gcc-multilib
 
       - uses: actions/cache@v4
         with:
@@ -458,6 +459,23 @@ jobs:
           # (the dedicated server's admin page, port/assets/server_ui, against tools/server_sim.py)
           node --test tools/server_ui_tests/
           python3 -m pytest -q tools/test_web_build.py tools/test_web_map_memory.py tools/test_mcc_web_storage.py tools/test_wsl_sync_tree.py
+
+      - name: Test native IPv4 and IPv6 invites on an isolated network
+        run: |
+          python3 configure.py
+          sudo unshare --net bash -se <<'NETWORK'
+          ip link set lo up
+          ip link add game0 type dummy
+          ip link set game0 up
+          ip addr add 192.0.2.1/24 dev game0
+          ip -6 addr add 2001:db8::825/64 dev game0 nodad
+          sudo -u "$SUDO_USER" bash -se <<'TEST'
+          mosquitto -p 21883 &
+          broker=$!
+          trap 'kill "$broker"' EXIT
+          HARNESS_BROKERS=127.0.0.1:21883 HARNESS_REQUIRE_IPV6=1 /usr/bin/python3 -m pytest -q tools/test_p2p_tunnel.py
+          TEST
+          NETWORK
 
       - name: Test in Chromium and Firefox
         env:

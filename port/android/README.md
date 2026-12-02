@@ -55,10 +55,10 @@ are serialized and the activity refuses to import while the game process runs.
 Limits are 4,096 files, 16 GiB total, less than 2 GiB per map, 256 KiB per JSON
 file and 64 declared campaign missions. Hub/flashback mission kinds are refused.
 
-Start the game after importing. Enable **CAMPAIGN MISSIONS** in Modern Settings >
+Start the game after importing. **CAMPAIGN MISSIONS** is on by default and uses
+the package mission order for progression. To change it, open Modern Settings >
 Online > Map Sharing > MCC Packages (Network Setup > Map Sharing > MCC Packages
-in the Stock, Classic PC and Xbox styles) for mission ordering and progression;
-it is off by default. **COLLECTION FOLDERS** can group identified imported
+in the Stock, Classic PC and Xbox styles). **COLLECTION FOLDERS** can group identified imported
 packages without Steam. See [MCC packages](../../docs/mcc_maps.md) for desktop
 discovery, resource rules and compatibility limits.
 

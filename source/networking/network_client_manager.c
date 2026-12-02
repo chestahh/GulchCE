@@ -841,6 +841,10 @@ static struct
 	byte kind;
 } network_game_client_advertised_versions[MAXIMUM_NETWORK_ADVERTISED_GAMES];
 
+/* port: a direct join starts with the shared OpenCE profile. Discovery
+   may select the current base version for a host advertising it. */
+static word network_game_client_join_version = HALO_PORT_CROSSPLAY_VERSION;
+
 struct network_game_client network_game_client_dont_use_directly;
 boolean allow_out_of_sync = FALSE;
 boolean network_game_client_dont_use_directly_in_use = FALSE;
@@ -2156,6 +2160,8 @@ boolean network_game_client_initiate_join_game(
 				camera_version = network_game_client_advertised_versions[advertised_index].version;
 				break;
 			}
+		network_game_client_join_version = camera_version == HALO_PORT_NETWORK_VERSION ?
+			HALO_PORT_NETWORK_VERSION : HALO_PORT_CROSSPLAY_VERSION;
 		third_person_session_client_begin(camera_version); /* port: host state owns loopback mode */
 	}
 	client->join_in_progress = TRUE;
@@ -3007,7 +3013,7 @@ static boolean network_game_client_idle_joining(
 				word camera_join[THIRD_PERSON_PROTOCOL_JOIN_MAX / sizeof(word)]; /* port: required camera admission */
 
 				csmemset(&join_game_request, 0, sizeof(join_game_request));
-				join_game_request.network_version = HALO_PORT_NETWORK_VERSION; /* port: explicit shared agreement */
+				join_game_request.network_version = network_game_client_join_version; /* port: explicit shared agreement */
 				network_game_generate_local_machine_name(join_game_request.machine_name);
 				csmemcpy(
 					join_game_request.join_token,
@@ -3328,11 +3334,7 @@ the system link list does (network_game_join_game_from_server_list) */
 /* the platform layer's (sdl_platform.c) */
 void platform_show_message(char const *title, char const *message);
 
-/* whether this client can join the advertised game: its host's network
-version is this machine's (HALO_PORT_NETWORK_VERSION), and it plays the
-distributed netcode (a host of this version built before the lockstep
-netcode was removed may play that). If not the player is told why (when
-tell), and nothing is joined. */
+/* port: join an advertised session when its protocol and netcode are supported. */
 boolean network_game_client_advertised_game_compatible(
 	struct network_game_client *client,
 	struct network_advertised_game const *game,
@@ -3367,7 +3369,8 @@ void network_game_client_tell_version(
 	unsigned int ours = HALO_PORT_NETWORK_VERSION;
 	char message[600]; /* port: room for the experimental branch's compatibility notice */
 
-	if (theirs == ours)
+	/* port: a supported version can still advertise the old lockstep netcode. */
+	if (!distributed && (HALO_PORT_BASE_VERSION_PLAYS(theirs) || theirs == THIRD_PERSON_PROTOCOL_VERSION))
 	{
 		csprintf(message,
 			"The host is using the lockstep network code, which this version no longer has.\n\n"

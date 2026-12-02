@@ -99,7 +99,8 @@ static struct {
     int running,stopping,exit_registered;
     HANDLE thread,upnp_thread;
     unsigned long local_address;
-    int tunnel_socket,handoff_socket;
+    int tunnel_socket,handoff_socket,tunnel6_socket,ipv6_allowed;
+    unsigned long tunnel6_time;
     unsigned short tunnel_port;
     struct {int socket;} proxies[1],listeners[1];
     struct stream streams[1];
@@ -109,6 +110,11 @@ static struct {
     struct p2p_candidate upnp_candidate;
     int hosting,hosting_socket,has_token,token_listed;unsigned char token[32];
 } p2p = /* ACTUAL INITIALIZER */;
+enum { IPV6_CHECK_INTERVAL = 10000 };
+static void tunnel6_update(void) {}
+static void tunnel6_readable(void) {}
+static void p2p_candidate_ipv4(struct p2p_candidate *candidate, unsigned long address, unsigned short port)
+{ candidate->address=address; candidate->port=port; }
 static unsigned long p2p_now(void) { return 1000; }
 static int elapsed(unsigned long t,unsigned long n) { (void)t;(void)n;return renewed; }
 static int config_boolean(const char *s) { return !strcmp(s,"network.online")?online:upnp_allowed; }

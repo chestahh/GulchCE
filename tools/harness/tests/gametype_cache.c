@@ -20,6 +20,11 @@ static int playlist_profile_get_options(long p,struct game_variant_options *o) {
 }
 static void game_variant_options_default(struct game_variant const *v,struct game_variant_options *o) {(void)v;memset(o,0,sizeof(*o));}
 static wchar_t const *game_modes_variant_kind_name(struct game_variant const *v,struct game_variant_options const *o) {(void)v;return o->mode==1?L"Infection":L"Slayer";}
+/* Saved profiles in this fixture have no map-authored tag description. */
+static int game_modes_variant_is_opence(struct game_variant const *v,struct game_variant_options const *o)
+{ (void)v;return o->mode != 0; }
+static int gametype_description_text(struct game_variant const *v,wchar_t *text,short size)
+{ (void)v;(void)text;(void)size;return 0; }
 static int game_modes_variant_mode(struct game_variant const *v,struct game_variant_options const *o) {(void)v;return o->mode;}
 static int playlist_profile_get_display_name(long p,wchar_t *out) {(void)p;name_reads++;wcscpy(out,L"Saved name");return !fail_read;}
 #define MAX_GAMENAME 128

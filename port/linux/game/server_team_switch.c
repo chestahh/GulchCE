@@ -43,6 +43,7 @@ the hooks find none.
 #include "game/game_engine.h"
 #include "game/players.h"
 #include "memory/data.h"
+#include "networking/network_messages.h"
 #include "networking/network_game_globals.h"
 #include "networking/network_game_manager.h"
 #include "networking/network_server_manager.h"
@@ -87,6 +88,7 @@ struct team_switch_move
 	boolean active;
 	boolean no_statistics;
 	boolean died;
+	boolean menu_request;
 	short team;
 	long player_index;
 	long unit_index;
@@ -159,7 +161,9 @@ static short team_switch_counted_team(
 carries to every machine) and the host's game record's */
 static void team_switch_move_player(
 	struct player_datum *player,
-	short team)
+	long player_index,
+	short team,
+	boolean menu_request)
 {
 	struct network_game_server *server = global_network_game_server_get();
 	struct network_game *game = server ? network_game_server_get_game(server) : NULL;
@@ -169,6 +173,33 @@ static void team_switch_move_player(
 	player->network_player_data.team_index = (char)team;
 	if (game && VALID_INDEX(list_index, NUMBEROF(game->players)))
 		game->players[list_index].team_index = (char)team;
+	if (menu_request)
+		game_engine_player_reset_score(player_index);
+}
+
+/* a living player's objectives must drop on the old team before the move */
+static void team_switch_start_move(
+	struct player_datum *player,
+	long player_index,
+	short team,
+	boolean menu_request)
+{
+	struct team_switch_move *move;
+
+	if (player->unit_index == NONE)
+	{
+		team_switch_move_player(player, player_index, team, menu_request);
+		return;
+	}
+	move = &team_switch_moves[DATUM_INDEX_TO_ABSOLUTE_INDEX(player_index)];
+	move->active = TRUE;
+	move->no_statistics = FALSE;
+	move->died = FALSE;
+	move->menu_request = menu_request;
+	move->team = team;
+	move->player_index = player_index;
+	move->unit_index = player->unit_index;
+	unit_kill_no_statistics(player->unit_index);
 }
 
 boolean server_team_switch(
@@ -252,22 +283,7 @@ boolean server_team_switch(
 	}
 
 	team = 1 - team;
-	if (player->unit_index == NONE)
-	{
-		/* (the dead carry nothing: they are moved now) */
-		team_switch_move_player(player, team);
-	}
-	else
-	{
-		/* (the living are moved after their unit's death, no one's kill) */
-		team_switch_moves[slot].active = TRUE;
-		team_switch_moves[slot].no_statistics = FALSE;
-		team_switch_moves[slot].died = FALSE;
-		team_switch_moves[slot].team = team;
-		team_switch_moves[slot].player_index = player_index;
-		team_switch_moves[slot].unit_index = player->unit_index;
-		unit_kill_no_statistics(player->unit_index);
-	}
+	team_switch_start_move(player, player_index, team, FALSE);
 	team_switch_records[slot].player_index = player_index;
 	team_switch_records[slot].milliseconds = now;
 	server_log(_server_log_info, "player", "%s switched to the %s team (!switch)", name, team_switch_team_names[team]);
@@ -293,7 +309,7 @@ void server_team_switch_damage(
 		move->no_statistics = no_statistics;
 }
 
-void server_team_switch_player_killed(
+boolean server_team_switch_player_killed(
 	long *killing_player_index,
 	long *killing_object_index,
 	long dead_player_index,
@@ -304,7 +320,7 @@ void server_team_switch_player_killed(
 	struct player_datum *player;
 
 	if (slot >= NUMBEROF(team_switch_moves) || !team_switch_moves[slot].active)
-		return;
+		return FALSE;
 	move = &team_switch_moves[slot];
 	player = player_try_and_get(dead_player_index);
 	/* (a move left by a player who has gone, or for a unit of theirs that
@@ -312,7 +328,7 @@ void server_team_switch_player_killed(
 	if (move->player_index != dead_player_index || !player || player->unit_index != move->unit_index)
 	{
 		move->active = FALSE;
-		return;
+		return FALSE;
 	}
 	move->died = TRUE;
 	/* (the death the switch asked for is no one's; another's kill, come
@@ -323,7 +339,9 @@ void server_team_switch_player_killed(
 		*killing_player_index = NONE;
 		*killing_object_index = NONE;
 		*friendly_fire = FALSE;
+		return move->menu_request;
 	}
+	return FALSE;
 }
 
 void server_team_switch_player_dead(
@@ -337,5 +355,78 @@ void server_team_switch_player_dead(
 	move->active = FALSE;
 	player = player_try_and_get(dead_player_index);
 	if (player && !player->quit_out_of_game)
-		team_switch_move_player(player, move->team);
+		team_switch_move_player(player, dead_player_index, move->team, move->menu_request);
+}
+
+/* the gametype governs team choices from the pause menu */
+boolean server_team_switch_request(
+	long player_index,
+	short team)
+{
+	struct player_datum *player = player_try_and_get(player_index);
+	unsigned long slot = DATUM_INDEX_TO_ABSOLUTE_INDEX(player_index);
+
+	if (!player || player->quit_out_of_game || slot >= NUMBEROF(team_switch_moves) || !VALID_INDEX(team, 2))
+		return FALSE;
+	if (!global_scenario || global_scenario->type != _scenario_type_multiplayer ||
+		!game_engine_running() || !game_engine_can_score() || !game_engine_has_teams() ||
+		infection_enabled() || game_variant_options_get()->auto_team_balance)
+	{
+		return FALSE;
+	}
+	if (player->team_index == team || team_switch_move_get(player_index))
+		return FALSE;
+	team_switch_start_move(player, player_index, team, TRUE);
+	return TRUE;
+}
+
+/* Both map menus use the existing authenticated player settings packet. */
+boolean server_team_switch_message(struct network_game_server *server,
+    struct network_game_server_client_machine *machine, word *message, short size,
+    void (*apply)(struct network_game *game, struct player_datum *player, long index, short team))
+{
+    struct network_game *game;
+    struct network_player request, unchanged;
+    struct network_player *current;
+    struct player_datum *player;
+    struct data_iterator iterator;
+    short packet_type = _message_client_player_settings_request;
+    short packet_version = HALO_PORT_NETWORK_GAME_MESSAGE_VERSION;
+    long machine_index, slot;
+    /* Server state 1 is a running round. No pregame/postgame interception. */
+    if (!server || network_game_server_get_state(server, NULL) != 1) return FALSE;
+    game = network_game_server_get_game(server);
+    if (!game) return FALSE;
+    if (!global_scenario || global_scenario->type != 1 ||
+        !game->variant.universal_variant.teams || !machine || !message || size <= (short)sizeof(word))
+        return TRUE;
+    /* Wire version byte + all 32 player bytes + packet type + word header. */
+    if (size != sizeof(struct network_player) + 4 ||
+        ((unsigned char const *)message)[size - 1] != _message_client_player_settings_request) return TRUE;
+    size -= sizeof(word);
+    if (!decode_network_game_message(&request, message + 1, &size,
+            &packet_type, &packet_version, 3) ||
+        packet_type != _message_client_player_settings_request) return TRUE;
+    slot = request.player_list_index;
+    if (!network_game_server_get_client_machine(server, machine, &machine_index) ||
+        !VALID_INDEX(machine_index, NUMBEROF(game->machines))) return TRUE;
+    if (!VALID_INDEX(slot, NUMBEROF(game->players)) || request.machine_index != machine_index ||
+        !VALID_INDEX(request.controller_index, 4) || !VALID_INDEX(request.team_index, 2)) return TRUE;
+    current = &game->players[slot];
+    if (!network_player_is_valid(current)) return TRUE;
+    unchanged = request;
+    unchanged.team_index = current->team_index;
+    /* Includes name, icon, color, machine, controller and exact player slot. */
+    if (memcmp(&unchanged, current, sizeof(unchanged))) return TRUE;
+    data_iterator_new(&iterator, player_data);
+    while ((player = (struct player_datum *)data_iterator_next(&iterator)) != NULL) {
+        struct network_player *identity = &player->network_player_data;
+        if (player->quit_out_of_game || identity->player_list_index != slot ||
+            identity->machine_index != machine_index ||
+            identity->controller_index != request.controller_index) continue;
+        if (player->team_index == request.team_index) return TRUE;
+        apply(game, player, iterator.datum_index, request.team_index);
+        return TRUE;
+    }
+    return TRUE;
 }

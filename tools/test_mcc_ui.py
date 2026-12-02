@@ -11,7 +11,7 @@ import shutil
 import subprocess
 
 import pytest
-from harness import function, structure
+from harness import enum_with, function, structure
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -173,6 +173,13 @@ static struct widget_instance *widget_instance_get_topmost_parent(struct widget_
 static boolean ui_widget_port_dispatch_event(struct widget_instance *widget,short type,short controller,boolean *deleted){(void)widget;(void)deleted;assert(type==32&&controller==2);top_dispatch++;return TRUE;}
 static void error(int priority,char const *text,...){(void)priority;(void)text;}
 static void console_warning(char const *text,...){(void)text;}
+/* Authored CE event handling is exercised in test_custom_edition_ui_regressions. */
+static boolean custom_edition_menu_widget(struct widget_instance const *widget){(void)widget;return FALSE;}
+static void custom_edition_menu_cancel_draft(void){}
+static short custom_edition_menu_event(struct widget_instance *w,struct event_record *e,word f,boolean *d)
+{(void)w;(void)e;(void)f;(void)d;return NONE;}
+static short ui_widget_event_handler_function_sound(word function_index){(void)function_index;return NONE;}
+''' + enum_with((ROOT / "port/linux/game/custom_edition_menu.h").read_text(), "_halo_pc_function_controls_advanced =") + r'''
 static boolean pc_menu_tag(long index){return index==200;}
 static boolean main_menu_is_active(void){return FALSE;}
 static boolean pc_menu_event_function_invoke(struct widget_instance *widget,struct event_record *event,long function,boolean *deleted){(void)widget;(void)event;(void)function;(void)deleted;port_count++;return TRUE;}

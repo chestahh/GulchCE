@@ -1,4 +1,4 @@
-"""Network 44 keeps OpenCE 43 message layouts; sharing admission changes.
+"""Network 45 keeps OpenCE 43 message layouts; sharing admission changes.
 
 The unchanged AGPL-3.0-or-later fixture comes from OpenCommunityEdition/OpenCE
 14ff64cd8, port/linux/network_format.txt. Camera extensions are separately
@@ -13,13 +13,13 @@ import network_format
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_network_44_preserves_opence_43_layouts():
+def test_network_45_preserves_opence_43_layouts():
     lines = (ROOT / "tools/fixtures/opence_network_43.txt").read_text().splitlines()
     assert lines[0] == "version 43"
     expected = {f"{kind} {name}": value for kind, name, value in
                 (line.split(" ", 2) for line in lines[1:])}
     assert network_format.items() == expected
-    assert network_format.version() == 44
+    assert network_format.version() == 45
 
 
 def test_shared_protocol_preserves_host_admission(tmp_path):
@@ -44,7 +44,8 @@ typedef unsigned short word;
 #define MAXIMUM_MACHINE_NAME_LENGTH 16
 #define JOIN_GAME_TOKEN_LENGTH 16
 #define NETWORK_GAME_MESSAGE_VERSION 1
-#define HALO_PORT_NETWORK_VERSION 44
+''' + "\n".join(line for line in (ROOT / "port/linux/include/halo_port_limits.h").read_text().splitlines()
+    if line.startswith(("#define HALO_PORT_NETWORK_VERSION ", "#define HALO_PORT_CROSSPLAY_VERSION ", "#define HALO_PORT_BASE_VERSION_PLAYS("))) + r'''
 #define csmemcmp memcmp
 #define csmemcpy memcpy
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);return 1;}} while(0)
@@ -120,12 +121,13 @@ static int try_join(void) {
 }
 int main(void) {
  int i;
- word invalid_versions[]={0,41,42,65,66,67,68,69,70,32712,32713,32714,32716,32717,32718,32720,32721,32722,32724,32725,32726,32728,32729,32730,32732,32733,65535};
+ word invalid_versions[]={0,41,42,43,46,65,66,67,68,69,70,32712,32713,32714,32716,32717,32718,32720,32721,32722,32724,32725,32726,32728,32729,32730,32732,32733,65535};
  {
   for(i=0;i<(int)(sizeof(invalid_versions)/sizeof(invalid_versions[0]));i++) {
    reset();join_version=invalid_versions[i];
    CHECK(!try_join() && !accepted && !camera_locked);
   }
+  reset();join_version=44;CHECK(try_join()==1 && accepted==1);
   reset();CHECK(try_join()==1);CHECK(accepted==1);CHECK(camera_locked==accepted);
   reset();peer_address=IPV4_LOOPBACK_ADDRESS;
   CHECK(try_join()==1);CHECK(!camera_locked);
