@@ -285,6 +285,7 @@ void mcc_share_game_handle_message(long machine_index, word const *message, word
 #include "mcc_admission.h" /* port: MCC validation before players and precaching */
 #include "custom_edition_menu.h" /* port: port/linux/game/custom_edition_menu_session.inl */
 #include "mcc_ui_teams.h" /* port: port/linux/game/mcc_ui_teams.c */
+#include "network_delta.h" /* port: port/linux/game/network_delta.c */
 boolean network_map_vote_handles_message(word const *message, word size);
 void network_map_vote_handle_message(long machine_index, word const *message, word size, boolean from_stream);
 void map_share_handle_message(long machine_index, word const *message, word size, boolean from_stream);
@@ -986,6 +987,30 @@ boolean network_distributed_server_send_to_all_reliably(
 	return result;
 }
 
+/* port: the game's settings being sent (network_game_server_send_game_settings_to_all_machines):
+a machine whose join was marked for Delta is not sent them until its HELLO
+came or 4 seconds went by (port/linux/game/network_delta.c, which sends
+them then: network_delta_server_send_settings) */
+static boolean network_game_server_sending_settings;
+
+/* port: the game's settings to the game's machine `machine_index` alone, a
+client's machine, once its Delta wait is over (port/linux/game/network_delta.c) */
+boolean network_delta_server_send_settings(
+	long machine_index)
+{
+	struct network_game_server *server = global_network_game_server_get();
+	struct network_game_server_client_machine *machine;
+	struct network_game *game;
+
+	if (!server || !(game = network_game_server_get_game(server)))
+		return FALSE;
+	machine = network_game_server_client_machine_in_game(server, machine_index);
+	if (!machine || network_game_server_client_machine_is_local(server, machine))
+		return FALSE;
+
+	return network_game_server_send_game_settings_to_client_machine(server, machine, game, sizeof(*game));
+}
+
 boolean network_game_server_send_message_to_all_machines(
 	struct network_game_server *server,
 	struct network_message *message)
@@ -1011,11 +1036,16 @@ boolean network_game_server_send_message_to_all_machines(
 	{
 		struct network_game_server_client_machine *machine =
 			network_game_server_get_client_machine_at_index(server, machine_index);
+		long game_machine_index = NONE;
 
 		if (network_game_server_client_machine_is_joined_to_game(server, machine)
 			/* (not a machine still loading the game in progress: it takes
 			none of the game's messages until it has) */
 			&& !network_game_server_machine_is_loading_late(server, machine)
+			/* (port: nor the settings a machine is held from for its HELLO) */
+			&& !(network_game_server_sending_settings &&
+				network_game_server_get_client_machine(server, machine, &game_machine_index) &&
+				network_delta_host_holds(game_machine_index))
 			)
 		{
 			struct network_connection *connection =
@@ -1115,6 +1145,7 @@ boolean network_game_server_send_game_settings_to_all_machines(
 	/* every piece goes out even if one fails for a machine: the others
 	would otherwise keep the old settings (a machine whose connection failed
 	is closed, and is skipped when the update is sent again) */
+	network_game_server_sending_settings = TRUE; /* port: network_delta.c's hold */
 	for (offset = 0; offset < game_size; offset += sizeof(message.data))
 	{
 		void *encoded_message;
@@ -1145,6 +1176,7 @@ boolean network_game_server_send_game_settings_to_all_machines(
 			result = FALSE;
 		}
 	}
+	network_game_server_sending_settings = FALSE;
 
 	network_game_settings_update_pending = !result;
 	network_game_settings_update_time = system_milliseconds();
@@ -1897,6 +1929,9 @@ static boolean network_game_server_handle_message_client_broadcast_game_search(
 			/* (an OpenCE gametype's kind, the server browser's name for it) */
 			advertisement.reserved[HALO_PORT_ADVERTISED_KIND_OFFSET] = game_modes_kind(&game->variant,
 				&game->variant_options);
+			/* port: and Delta's tag at their end, while this host answers
+			HELLO (port/linux/game/network_delta.c) */
+			network_delta_host_tag(advertisement.reserved, sizeof(advertisement.reserved));
 			/* (open to joins: not while the machines load the game, nor
 			once it is over, nor in progress when no player can join it) */
 			if (network_game_server_get_state(server, NULL) == _network_game_server_state_ingame
@@ -2034,6 +2069,7 @@ static boolean network_game_server_handle_message_client_join_game_request(
 	boolean result = TRUE;
 	/* (or a distributed game in progress: network_game_server_accepts_late_joins) */
 	boolean late_join = network_game_server_accepts_late_joins(server);
+	boolean delta_marked = FALSE; /* port: its join marked for Delta (network_delta.c) */
 
 	if (network_game_server_get_state(server, NULL) == _network_game_server_state_pregame || late_join)
 	{
@@ -2082,6 +2118,9 @@ static boolean network_game_server_handle_message_client_join_game_request(
 				hardware_id[sizeof(join_game_request.hardware_id)] = 0;
 				network_game_server_set_machine_hardware_id(server_client_machine, hardware_id);
 			}
+			/* port: the join mark past the name's end cleared, for every
+			machine, and whether it was there (network_delta.c) */
+			network_delta_host_mark_join(join_game_request.machine_name, MAXIMUM_MACHINE_NAME_LENGTH, &delta_marked);
 			/* (the name comes from the wire, and need not end, nor be text
 			that draws: kept to what does; then in ASCII, for the log) */
 			network_game_server_clean_name(join_game_request.machine_name, MAXIMUM_MACHINE_NAME_LENGTH, L"Machine");
@@ -2153,6 +2192,13 @@ static boolean network_game_server_handle_message_client_join_game_request(
 						if (late_join && client_machine)
 							csmemcpy(client_machine->name, machine_name, sizeof(client_machine->name));
 
+						/* port: its address, which alone Delta Peer hears it
+						from, and its settings held for its HELLO if it marked
+						its join (network_delta.c) */
+						if (machine_index != NONE)
+							network_delta_host_machine_accepted(machine_index,
+								source_address.address.long_words[0], delta_marked);
+
 						acceptance.machine_index = (short)machine_index;
 						acceptance.random_seed = network_game_get_random_seed();
 						reply = create_network_game_message(
@@ -2189,9 +2235,12 @@ static boolean network_game_server_handle_message_client_join_game_request(
 								the others are in game) */
 								if (late_join)
 								{
-									result = network_game_server_send_game_settings_to_client_machine(server,
-										server_client_machine, network_game_server_get_game(server),
-										sizeof(struct network_game));
+									/* (port: unless held for its HELLO: network_delta.c
+									sends them once its wait is over) */
+									if (!network_delta_host_holds(machine_index))
+										result = network_game_server_send_game_settings_to_client_machine(server,
+											server_client_machine, network_game_server_get_game(server),
+											sizeof(struct network_game));
 								}
 								/* (to every machine: one the write failed for is
 								closed, which is not this machine's failure) */

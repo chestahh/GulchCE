@@ -43,6 +43,7 @@ static long bots_reuse_after[BOTS_MAXIMUM] = { 100 };
    snapshot lifetime is exercised by test_mcc_ui_network.py. */
 static void third_person_session_host_end(void) { } /* Session contract: test_camera_protocol.py. */
 static void mcc_ui_network_server_dispose(struct network_game_server *server) { (void)server; }
+static void network_delta_host_stop(void) { } /* network_delta.c: no Delta machines here */
 
 static void custom_edition_menu_server_dispose(struct network_game_server *server) { (void)server; }
 
