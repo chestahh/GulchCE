@@ -65,6 +65,8 @@ def generated(fault=None):
                  "bots_player_ownership", "bots_player_owned", "bots_network_lobby_enable", "bots_human_count",
                  "bots_population_wanted", "bots_population_changed", "bots_population_after_join"):
         code += function(network, name) + "\n"
+    # (network_delta.c's room limit: none below the host's own here)
+    code += "static long network_delta_host_room_players(void) { return 0; }\n"
     for name in GAME_MANAGER_FUNCTIONS:
         code += function(manager, name) + "\n"
     for name in ("bots_machine_is_bot", "bots_network_player", "bots_gametype_allowed", "bots_gametype_active"):

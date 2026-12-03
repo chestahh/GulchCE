@@ -399,6 +399,8 @@ void network_game_client_reset_settings_staging(void); /* port: discard partial 
 #include "third_person.h" /* port: port/linux/game/third_person_policy.c */
 #include "map_share.h" /* port: port/linux/game/map_share.c */
 #include "custom_edition_cache.h" /* port: port/linux/game/custom_edition_cache.c */
+#include "network_delta.h" /* port: port/linux/game/network_delta.c */
+#include "network_legacy.h" /* port: port/linux/game/network_legacy.c */
 
 /* ---------- constants */
 
@@ -938,6 +940,8 @@ void network_game_client_dispose(
 		network_game_client_reset_settings_staging(); /* port: discard partial old-host settings */
 		third_person_session_client_clear(); /* port: discard camera permission too */
 		mcc_identity_disconnect(); /* port: discard the MCC session's local binding */
+		network_delta_stop(); /* port: BYE to a Delta host that welcomed this machine */
+		network_legacy_set_host(HALO_PORT_NETWORK_VERSION); /* port: this build's own layout again */
 		if (client->connection)
 			network_connection_delete(client->connection);
 
@@ -1254,6 +1258,9 @@ boolean network_game_client_idle(
 		"c:\\halo\\SOURCE\\networking\\network_client_manager.c",
 		0xC6,
 		client);
+
+	/* port: Delta Peer's handshake, never waited on (network_delta.c) */
+	network_delta_update();
 
 	switch (client->state)
 	{
@@ -1960,6 +1967,9 @@ void network_game_client_accepted_into_game(
 		network_event(
 			"successfully joined a net game; our machine is #%d",
 			message_packet->machine_index);
+		/* port: HELLO to a Delta host (network_delta.c) */
+		network_delta_accepted(message_packet->machine_index, source_address->address.long_words[0],
+			source_address->port);
 
 		network_game_generate_local_machine_name(settings_request.machine_name);
 		settings_request.machine_index = (char)message_packet->machine_index;
@@ -2174,10 +2184,17 @@ boolean network_game_client_initiate_join_game(
 
 	if (success == TRUE)
 	{
+		long game_index = game - client->available_games;
+
 		/* port: the join's wait counted from the connection made, not from
 		before a connect that took seconds (idle_joining) */
 		network_connection_keep_alive(client->connection);
 		client->state = _network_game_client_state_joining;
+		/* port: a Delta host is said HELLO once joined (network_delta.c) */
+		network_delta_join_started(game_index);
+		/* port: and a host of another version played by its layout (network_legacy.c) */
+		network_legacy_set_host(game_index >= 0 && game_index < MAXIMUM_NETWORK_ADVERTISED_GAMES ?
+			(unsigned)network_game_client_advertised_versions[game_index].version : HALO_PORT_NETWORK_VERSION);
 		network_event(
 			"attempting to connect to game @ %s",
 			transport_address_to_string(address));
@@ -2694,6 +2711,13 @@ static boolean add_advertised_game(
 				advertisement->__unknown5A[HALO_PORT_ADVERTISED_FLAGS_OFFSET];
 			network_game_client_advertised_versions[game_index].kind =
 				advertisement->__unknown5A[HALO_PORT_ADVERTISED_KIND_OFFSET];
+			/* (port: a Delta host's game, network_delta.c, whose kind byte is
+			the kind only in a Slayer game: in another its host's Delta major;
+			not another project's host, whose kind byte is always the kind) */
+			network_delta_advertised(game_index, advertisement->__unknown5A, sizeof(advertisement->__unknown5A));
+			if (network_delta_speaks(game_index) && !network_delta_project_host(game_index) &&
+				advertisement->engine_type != game_engine_slayer)
+				network_game_client_advertised_versions[game_index].kind = 0;
 		}
 
 		if (advertisement->game_name[0] != L'\0')
@@ -3007,8 +3031,12 @@ static boolean network_game_client_idle_joining(
 				word camera_join[THIRD_PERSON_PROTOCOL_JOIN_MAX / sizeof(word)]; /* port: required camera admission */
 
 				csmemset(&join_game_request, 0, sizeof(join_game_request));
-				join_game_request.network_version = HALO_PORT_NETWORK_VERSION; /* port: explicit shared agreement */
+				/* port: explicit shared agreement: the host's version, which a host
+				of another version than this build's is played by (network_legacy.c) */
+				join_game_request.network_version = (word)network_legacy_host_version();
 				network_game_generate_local_machine_name(join_game_request.machine_name);
+				/* port: marked for a Delta host, which then waits for this machine's HELLO */
+				network_delta_mark_join(join_game_request.machine_name, MAXIMUM_MACHINE_NAME_LENGTH);
 				csmemcpy(
 					join_game_request.join_token,
 					client->join_parameters.join_token,
@@ -3037,10 +3065,12 @@ static boolean network_game_client_idle_joining(
 						join_game_request.link_pass, join_game_request.link_proof);
 				}
 
-				message = create_network_game_message(
+				/* (port: as long as the host's version has it, network_legacy.c) */
+				message = create_network_game_message_cut(
 					_message_client_join_game_request,
 					&join_game_request,
-					sizeof(join_game_request));
+					sizeof(join_game_request),
+					(short)network_legacy_join_request_cut());
 				if (message && third_person_session_active()) /* port: only negotiated camera sessions */
 					message = (message_header *)third_person_protocol_join(message, GET_MESSAGE_SIZE(*message), camera_join);
 				if (message)
@@ -3347,6 +3377,14 @@ boolean network_game_client_advertised_game_compatible(
 		network_game_client_advertised_versions[game_index].flags)) /* port: exact base or camera agreement */
 	{
 		network_event("joining a host of network version %u", theirs);
+		return TRUE;
+	}
+	/* port: a host of another version whose layout this build plays
+	(network_legacy.c) */
+	if (theirs != HALO_PORT_NETWORK_VERSION && distributed && network_legacy_joinable(theirs))
+	{
+		network_event("joining a host of network version %u by its layout (this machine's is %u)", theirs,
+			(unsigned int)HALO_PORT_NETWORK_VERSION);
 		return TRUE;
 	}
 	if (tell)

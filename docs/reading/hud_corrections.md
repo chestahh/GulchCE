@@ -112,6 +112,17 @@ spacing. The known-map `hud_number_scale` correction already halves metrics
 and supplies bitmap half-scale, so its placement flag cannot halve again.
 `disable_bitmap_hud_scale_flags` still clears both bitmap flags before conversion.
 
+For paired weapon ammo counters, `hud_ammo_spacing_convert` checks the
+layout after those conversions. Two padded, right-anchored fields for the
+same magazine can place a reserve digit over the loaded count. For example,
+three reserve digits starting 48 units from the right at an advance of 14
+occupy positions 48, 62 and 76. A magazine counter anchored at 76 shares
+the last position. When both fields use high-resolution digits in the same
+view and row, and half spacing leaves room for both, the converter marks
+those number elements in the loaded map. `hud_draw_numbers` then advances
+their integer digits by 7 in this example. The anchors, artwork, leading
+zeros and ammunition values retain their authored behavior.
+
 [custom_edition_hud_draw.c](../../port/linux/game/custom_edition_hud_draw.c)
 owns the runtime CE interpretation for numbers and draws without converted
 placements: pickup icons, waypoint arrows, friendly markers, damage arrows,

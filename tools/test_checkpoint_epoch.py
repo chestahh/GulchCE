@@ -58,6 +58,8 @@ static unsigned long distributed_host_time_received;
 static struct {int received,sent;} distributed_statistics;
 static struct {unsigned long heard;} distributed_round_trips[4];
 static int game_connection(void){return connection;}
+/* network_legacy.c's: a host of this build's own version, with its epoch */
+static boolean network_legacy_host_without_epoch(void){return FALSE;}
 static int game_in_progress(void){return in_game;}
 static int mcc_cache_tags_loaded(void){return mcc;}
 static int network_connection_last_read_was_unreliable(void){return unreliable;}
