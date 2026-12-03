@@ -467,8 +467,15 @@ def test_fingerprint_settings_keep_host_and_fragment_checks(tmp_path):
 #include <stddef.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "mcc_workshop.h"
 typedef int boolean;typedef unsigned char byte;typedef uint16_t word;
+#include "network_legacy.h"
+/* This host sends native settings. A complete record must reach admission unchanged. */
+long network_legacy_settings_size(void){return 0;}
+boolean network_legacy_settings_to_native(void const *record,long size,void *game,long game_size){
+ (void)record;(void)size;(void)game;(void)game_size;abort();
+}
 int mcc_manifest_package_root(char const *name,char root[1024]){(void)name;(void)root;return 0;}
 int mcc_maps_workshop_title(char const *id,char *title,unsigned size) {
  (void)id;(void)title;(void)size;return 0;

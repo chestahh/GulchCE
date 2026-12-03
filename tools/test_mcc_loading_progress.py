@@ -73,10 +73,10 @@ unsigned long mcc_identity_host_revision(void){return revision;}
 void const *mcc_identity_host_settings(void const *g,long size,struct network_game *copy){if(size!=sizeof(*copy))return NULL;memcpy(copy,g,size);return copy;}
 unsigned long system_milliseconds(void){return clock_ms;}
 void build_message_header(word *out,word size,byte type,byte flags){*out=(word)((size<<4)|(type<<2)|flags);}
-boolean network_distributed_client_send_reliably(void *p,word size){if(size!=sizeof(last))return 0;memcpy(&last,p,size);sends++;return !blocked;}
-boolean network_distributed_server_send_to_machine_reliably(long n,void *p,word size){return n==2 ? network_distributed_client_send_reliably(p,size) : 0;}
 #define TRUE 1
 #define FALSE 0
+boolean network_distributed_client_send_reliably(void *p,word size){if(size!=sizeof(last))return 0;memcpy(&last,p,size);sends++;return !blocked;}
+boolean network_distributed_server_send_to_machine_reliably(long n,void *p,word size){return n==2 ? network_distributed_client_send_reliably(p,size) : 0;}
 #define MAXIMUM_NETWORK_MACHINE_COUNT 4
 static boolean network_game_server_map_pending[MAXIMUM_NETWORK_MACHINE_COUNT];
 #define MAXIMUM_MACHINE_NAME_LENGTH 32
@@ -214,7 +214,8 @@ def test_real_transport_wrappers_only_write_while_loading(load_tool, tmp_path):
     client = (ROOT / "source/networking/network_client_manager.c").read_text()
     globals_source = (ROOT / "source/networking/network_game_globals.c").read_text()
     wrappers = r'''
-#define FALSE 0
+#include "network_legacy.h"
+word network_legacy_outgoing(void *message,word size){(void)message;return size;}
 #define NETWORK_MESSAGE_BUFFER_SIZE 4096
 #define MAXIMUM_NETWORK_MACHINE_COUNT 4
 #define VALID_INDEX(i,n) ((unsigned long)(i)<(unsigned long)(n))
