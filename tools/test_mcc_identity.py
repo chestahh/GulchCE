@@ -460,7 +460,8 @@ int main(void){
 def test_fingerprint_settings_keep_host_and_fragment_checks(tmp_path):
     native = (ROOT / "source/networking/network_client_message_handler.c").read_text()
     (tmp_path / "cseries.h").write_text(
-        "#include <stddef.h>\ntypedef int boolean;\ntypedef unsigned char byte;\n")
+        "#pragma once\n#include <stddef.h>\n#include <stdint.h>\n"
+        "typedef int boolean;\ntypedef unsigned char byte;\ntypedef uint16_t word;\n")
     source = tmp_path / "settings.c"
     source.write_text('#include "'+(ROOT / "port/linux/include/halo_port_limits.h").as_posix()+'"\n'+r'''
 #include <stdint.h>
@@ -469,7 +470,6 @@ def test_fingerprint_settings_keep_host_and_fragment_checks(tmp_path):
 #include <stdio.h>
 #include <stdlib.h>
 #include "mcc_workshop.h"
-typedef int boolean;typedef unsigned char byte;typedef uint16_t word;
 #include "network_legacy.h"
 /* This host sends native settings. A complete record must reach admission unchanged. */
 long network_legacy_settings_size(void){return 0;}
