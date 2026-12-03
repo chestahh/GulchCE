@@ -410,6 +410,15 @@ Running the game without a person at it:
   code and check local links and named symbols. Documentation-only changes
   require document checks, not artificial tests or game builds.
 
+### Readability
+
+Before adding engine code, read a nearby implementation and one of its callers.
+Use the subsystem's vocabulary. During review, trace the change from a caller.
+A programmer new to the subsystem should be able to tell what the operation
+does, which state it changes and who owns that state. See the
+[readability guidance](CODINGSTANDARDS.md#readability) for examples and for
+using PDBs and publicly available human-authored source as references.
+
 ### The game's sources
 
 - Change `source/` as little as possible, and mark each change from the
