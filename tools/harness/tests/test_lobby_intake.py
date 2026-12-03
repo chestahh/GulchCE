@@ -27,8 +27,10 @@ def generated(fault=None):
     # (the file's constants: the listing's format and sizes, the windows and the queue's places)
     config += re.search(r"^enum\n\{\n\tLISTING_FORMAT.*?^\};\n", source, re.M | re.S).group(0)
     code = '\n'.join([structure(source, 'listing')] +
+                     ['/* network_legacy.c\'s: no other version joined here */\n'
+                      'unsigned char network_legacy_joinable(unsigned version) { (void)version; return 0; }\n'] +
                      [function(source, name) for name in ('sanitize', 'get_long', 'get_text', 'listing_read',
-                                                          'listing_current', 'listing_wanted')])
+                                                          'listing_current', 'listing_version_joined', 'listing_wanted')])
     if fault:
         code = mutated(code, *fault)
     return (('config.inc', config), ('under_test.inc', code))
@@ -44,7 +46,7 @@ def test_case(case):
     # every listing of this version let in, however old
     ('return listing_current(&listing, retained);', 'return 1;'),
     # every version let in
-    ('if (listing.version != HALO_PORT_NETWORK_VERSION)', 'if (0)'),
+    ('if (!listing_version_joined(&listing))', 'if (0)'),
 ])
 def test_negative_control(fault):
     status, output = run(build('lobby_intake', generated(fault)), 'burst')
