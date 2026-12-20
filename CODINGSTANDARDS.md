@@ -1,27 +1,19 @@
 # GulchCE coding standards
 
-These standards supplement [AGENTS.md](AGENTS.md). Read that file first,
-then confirm its requirements and the applicable general feature and MCC
-isolation rules in the order it specifies. These standards do not authorize
-changes prohibited by those rules. They guide future work; they are not an
-instruction to reformat or rewrite existing code across the repository.
+Read [AGENTS.md](AGENTS.md) first. Apply these standards to the work at
+hand. Leave unrelated code alone.
 
 ## Scope and implementation boundaries
 
-Before changing behavior, inspect the actual code and relevant map data or
-runtime state. Check data layouts, ownership, bounds, lifetime, failure
-paths and host/client responsibilities, rather than only signatures.
-Separate observed facts from assumptions and record unresolved questions.
-
-The following inventory identifies existing MCC modules at shared engine
-boundaries. It is a navigation aid, not blanket permission to change shared
-code. Necessary additive integration is permitted under the narrow rules
-in `AGENTS.md`. Inspect the actual callers for the task and update this
-inventory when an authorized change makes it inaccurate.
+Use [the ownership rules](AGENTS.md#engine-preservation-and-module-ownership)
+to decide where a change belongs. Trace the input through the code and
+check the actual data, bounds, lifetime and host or client responsibilities.
+Use this table to find the MCC code and check its callers. Keep the table
+current when responsibilities change.
 
 | Boundary | Existing MCC-owned modules in `port/linux/game/` |
 | --- | --- |
-| Map selection, loading, packages and resources | `mcc_main`, `mcc_maps`, `mcc_cache`, `mcc_loading`, `mcc_errors`, `mcc_precache`, `mcc_validation.inl`, `mcc_identity`, `mcc_sha256`, `mcc_cache_format`, `mcc_package`, `mcc_resources`, `mcc_tags`, `mcc_tag_validate` |
+| Map selection, loading, packages and resources | `mcc_main`, `mcc_maps`, `mcc_cache`, `mcc_loading`, `mcc_errors`, `mcc_precache`, `mcc_validation.inl`, `mcc_identity`, `mcc_cache_format`, `mcc_package`, `mcc_resources`, `mcc_tags`, `mcc_tag_validate` |
 | Script interpretation, parameters and object names | `mcc_scripts`, `mcc_syntax`, `mcc_script_parameters`, `mcc_script_runtime.inl`, `mcc_script_threads.inl`, `mcc_object_names`, `mcc_game_speed` |
 | Checkpoints and campaign state | `mcc_checkpoint`, `mcc_campaign`, `mcc_script_effects`, `mcc_progress` |
 | Local package layouts, explicit campaigns and progression | `mcc_maps`, `mcc_main`, with `port/linux/src/mcc_local_package.c` and `mcc_manifest.c`; Android imports in `MccPackageImporter` and `MccImportActivity` |
@@ -31,25 +23,6 @@ inventory when an authorized change makes it inaccurate.
 | Player inventory, objects, movement penalties, damage impulses, seats and recordings | `mcc_player`, `mcc_first_person.inl`, `mcc_grenades`, `mcc_objects`, `mcc_movement`, `mcc_damage`, `mcc_seats`, `mcc_recordings` |
 | Rendering, HUD and audio conversion | `mcc_geometry`, `mcc_bitmaps`, `mcc_texture_cache`, `mcc_environment_shader` (with `port/linux/src/mcc_environment_shader_gl.c`), `mcc_chicago.inl`, `mcc_hud`, `mcc_hud_draw`, `mcc_sprites`, `mcc_particles`, `mcc_audio`, `mcc_vorbis` |
 | Menus and pause UI | `mcc_ui`, `mcc_ui_teams`, `mcc_pause`, `mcc_pause_runtime`, `mcc_menu_preview`, `mcc_menu_text`, `mcc_xbox_menu.inl` |
-
-Preserve established activation guards, legacy fallbacks and cleanup on
-map unload or failed load. Do not route Xbox or Custom Edition maps through
-MCC adapters. Reusing a common engine service through its existing interface
-does not authorize repurposing its implementation for MCC. Shared-code
-refactoring and deduplication remain subject to the isolation rules.
-
-When existing interfaces cannot support authorized MCC functionality, a
-minimal additive shared-engine hook, declaration or extension point is
-allowed. Document why the addition is strictly necessary and why it cannot
-live entirely in an MCC module. Keep compatibility logic in MCC-owned code;
-preserve existing Xbox/Custom Edition branches, state, limits and behavior.
-Guard MCC-specific work using the appropriate map or request identity,
-including discovery, failed loads and unload cleanup rather than only the
-active-map state. Verify both MCC operation and the unaffected legacy paths,
-including transitions between them. This is standing permission for additions
-meeting these conditions within an authorized task, not permission to replace
-or refactor legacy implementations. Networking/versioning and platform-check
-requirements still apply.
 
 ## Evidence and unsupported data
 
@@ -128,28 +101,39 @@ guide, test or concise code comment.
 
 ## Readability
 
-- Use the same engine term for the same thing in functions, structs, fields
-  and variables. Name an operation for what its caller asks it to do.
-  For example, `unit_get_current_weapon_index(unit_index)` tells the caller
-  whose weapon it looks up and what it returns. Distinguish indices from
-  counts and ticks from seconds wherever a caller could confuse them.
-- Keep the sequence of decisions and state changes easy to follow. Extract
-  a helper when its name explains a meaningful step. If several wrappers
-  must be opened to find a single assignment, simplify the call path.
-- Group fields that describe the same state and share a lifetime. Keep state
-  in the narrowest scope its users need. For a global, make it clear which
-  subsystem owns it, when it is initialised and when it is cleared.
-- Use matching program database (PDB) symbols to check original names and
-  types where the build records them. Publicly available human-authored
-  source code can show how a subsystem groups state and how callers use it.
-  Publicly available human-authored documentation, such as a format
-  specification, can explain what a field represents and which units it uses.
-  When relying on a reference, identify the build, source revision or
-  relevant section of the document. Where a field's purpose is uncertain,
-  keep that uncertainty visible. Follow the project's source provenance,
-  licensing and Xbox SDK rules when choosing references.
-- Apply this guidance to new code and to code changed for the task. Keep
-  unrelated renames and restructuring out of the diff.
+### Original engine vocabulary
+
+- Keep original names for functions, macros, constants, types, fields and
+  variables. Use the same engine term for the same thing at every call site.
+  Rename only to correct a misleading name, resolve a real conflict or
+  reflect a necessary change in meaning. Explain any non-obvious rename.
+- Keep compile-time constants intact. For example, if MCC needs more
+  storage, manage it in the MCC module. Leave `MAXIMUM_SQUADS_PER_MAP`
+  and `MAXIMUM_PLATOONS_PER_MAP` in place for the original engine.
+- When a name, type or behaviour is uncertain, check nearby callers and
+  matching PDB symbols where available. Consult relevant public human-authored
+  source code and documentation, such as format specifications. Identify
+  the build, revision or section used. Say what remains uncertain. Follow
+  the licensing, source provenance and Xbox SDK rules in `AGENTS.md`.
+
+### Plain language and simple code
+
+- Write names, comments and diagnostics in the words a programmer working
+  on this subsystem would use. Say what the function does or the value
+  holds. Distinguish an index from a count and ticks from seconds.
+- Prefer `player_ui_end_editing_profile()` to inventing a wrapper called
+  `invalidate_profile_editing_session()`. Avoid vague labels like
+  `context`, `payload` or `manager` when the engine already has a precise
+  name. Keep technical terms that carry a specific meaning.
+- Keep decisions close to the state they change. Prefer direct conditions,
+  early returns and short call paths. Extract a helper for a meaningful
+  operation. Avoid chains of wrappers, deep nesting and abstractions for
+  hypothetical future uses.
+- Keep related fields with the same lifetime together. Use the narrowest
+  scope that works. Make it clear who sets, reads and clears shared state.
+- Explain constraints in ordinary English. For example, “Saving the
+  profile ends the edit.” Skip filler and invented jargon. If a simple
+  operation needs a long explanation, simplify the code first.
 
 ## Code and comments
 
@@ -164,11 +148,9 @@ guide, test or concise code comment.
   surrounding plain style, without Doxygen tags or decorative doc blocks.
   Follow the local header and `/* ---------- name */` section conventions
   when applicable. Other languages retain their own conventions.
-- Any authorized change to decompiled `source/`, including a necessary
-  additive MCC integration under the rules above, must retain the
-  `port:` markers and declarations required by `AGENTS.md`. Style guidance
-  never authorizes such a change itself. Do not reformat established Xbox
-  or Custom Edition code, generated output or vendored dependencies.
+- Follow the [source rules](AGENTS.md#the-games-sources). Keep existing
+  Xbox and Custom Edition formatting. Leave generated files and vendored
+  dependencies alone when making style changes.
 
 ## Working and review method
 
@@ -193,83 +175,38 @@ guide, test or concise code comment.
 
 ## Design, maintainability and final implementation review
 
-Every agreed feature, change, fix or addition requires review during
-implementation and a final pass before the final required regression run.
-Apply this to the entire assignment across its commits and phases. Scale
-the depth to the change without omitting the review or waiving required
-checks; documentation-only changes require document review and consistency
-checks rather than artificial tests or game builds.
-
 ### During implementation
 
-- Before substantial implementation, review the proposed design against
-  existing interfaces and isolation requirements. Check module ownership,
-  dependencies, state lifetime, failure handling, activation and cleanup,
-  platform constraints and how the behavior will be tested.
-- Revisit design and maintainability after each meaningful component or
-  phase, and when new evidence changes an assumption or integration need.
-  Check whether responsibilities remain clear, interfaces stay small and
-  complexity is justified. Resolve structural problems before building
-  further dependent code; do not knowingly accumulate avoidable refactoring
-  for the final pass.
-- Prefer the simplest implementation that satisfies the agreed behavior
-  and established boundaries. Avoid speculative abstractions and unnecessary
-  layers. Duplication required by map-family isolation is not redundancy to
-  remove. Keep tests and documentation aligned as the design develops.
-- Continue focused testing throughout implementation. Keep review notes
-  proportional: record consequential decisions, evidence and unresolved
-  issues without requiring a separate design document for every small edit.
+Check the design against existing interfaces, state ownership, failure
+handling and platform constraints as each part takes shape. Test each
+part before building on it. Record decisions and unresolved issues in
+proportion to the change. Follow the [final review](AGENTS.md#final-review)
+for the complete assignment.
 
 ### Final pass
 
-- Review the final combined implementation across all assignment commits
-  and phases, by component and as an integrated change. Include declarations,
-  build and settings wiring, documentation, fixtures and regression tests.
-  Inspect relevant callers and lifecycle paths. Consult history where needed
-  to understand the resulting state; this does not require auditing every
-  obsolete intermediate version. Reviewing only the last patch is
-  insufficient.
-- Complete necessary simplification and refactoring within authorised
-  scope. Remove dead or demonstrably redundant code, abandoned alternatives,
-  obsolete stubs, temporary scaffolding and stale comments or documentation.
-  Check references, supported configurations and platform uses before
-  declaring code unused; retain required platform and interface stubs.
-- Review avoidable repeated work, allocations and resource retention.
-  Justify performance changes with measurements or concrete analysis of
-  unnecessary work, and measure claimed runtime improvements where feasible.
-  Do not introduce speculative micro-optimisations, obscure code or alter
-  deterministic behavior merely to claim the implementation is optimised.
-- Trim obsolete or genuinely duplicate tests and fixtures only after
-  confirming that meaningful coverage is preserved. Retain distinct failure,
-  boundary, lifecycle, platform and map-family cases, even when their setup
-  looks similar. Never weaken assertions or remove a failing test to obtain
-  a passing result; resolve the defect or establish that the expectation is
-  obsolete under the agreed behavior.
-- Preserve diagnostics, bounds checks, compatibility behavior, useful
-  evidence, source provenance and required `port:` markers. Review does not
-  authorize unrelated cleanup, changes to vendored code or combining Xbox,
-  Custom Edition and MCC implementations across established boundaries.
-  If an improvement conflicts with isolation, stop that part and explain
-  the conflict while continuing compliant work.
-- Review is mandatory; refactoring is required only where justified. A
-  sound implementation may need no changes. Do not pursue line-count targets
-  or repeated cosmetic rewrites as a substitute for correctness and clarity.
+- Read the combined diff from its callers, including declarations, settings,
+  build changes, tests and docs. Keep unrelated renames and formatting out.
+- Remove dead code, redundant checks, conversions, aliases, temporary
+  variables, wrappers and unused includes. Reuse existing functions and
+  constants where their meaning matches. Remove temporary instrumentation,
+  abandoned approaches and stale comments.
+- Check for repeated work, allocations and retained resources, especially
+  in rendering, simulation and networking. Justify changes with concrete
+  evidence and measure any claimed speedup. Preserve deterministic results.
+- Check all supported configurations before dropping a stub or dependency.
+  Keep bounds checks, diagnostics, compatibility paths, source credits and
+  evidence. Keep separate implementations where isolation requires them.
+- Share test setup and duplicate controls where practical. Keep distinct
+  failure, boundary, lifecycle, platform and map cases. Never weaken a test
+  to make it pass.
+- Simplify only within scope. A smaller diff is useful when it is still
+  correct and easy to read. A sound implementation needs no cosmetic rewrite.
 
 ## Verification and reporting
 
-After the final pass and its corrections, run the required checks in
-`AGENTS.md` for the affected platforms and resulting implementation.
-Earlier results do not validate subsequently changed code. If validation
-causes more edits, review those edits and rerun affected checks and required
-integration checks. Reuse evidence for unchanged paths only where it remains
-applicable; all required platform, networking and regression checks still
-apply.
-
-For general features, verify established behavior with the feature disabled
-and the intended behavior with it enabled. For relevant MCC changes, cover
-representative Xbox and Custom Edition behavior alongside MCC. Shared-engine
-changes require checks of the affected map-family paths, even when the
-assignment is not primarily about MCC.
+Check each affected map format, including Xbox and Custom Edition when
+changing MCC. Run the platform and networking checks in `AGENTS.md`.
 
 Select checks according to the affected path:
 
@@ -311,21 +248,16 @@ delegation or additional agents.
   `AGENTS.md`. Keep commit messages concise but include the reason for the
   change and what was checked.
 - For contributions to OpenCE, prepare focused branches against current
-  upstream main, excluding unrelated fork changes and unnecessary upstream
+  upstream `testing`, excluding unrelated fork changes and unnecessary upstream
   merge commits. Rebasing an existing published branch requires appropriate
   authorization; do not silently rewrite shared history. Revalidate affected
   builds after resolving conflicts or changing the base.
 - Merging OpenCE updates into GulchCE is a different operation: preserve
   upstream history with a merge and review conflicts against MCC support.
   PRs themselves retain the merge-commit convention in `AGENTS.md`.
-- Line-count targets must not remove bounds checks, diagnostics, required
-  dependencies or compatibility behavior. Review and measure each reduction;
-  do not compress code into unreadable lines to meet a target.
 - Keep tests and documentation maintained locally even when intentionally
   excluded from an upstream contribution. Do not delete them merely to
   reduce the contribution's size. The current upstream contribution target
   is at most 2,000 changed lines per PR, ideally under 1,000, unless the
   maintainers agree otherwise. Keep each phase reviewable and verifiable
   on its own; the size target never overrides correctness or isolation.
-
-Camera-relative MCC projectile rays are owned by `mcc_projectiles`.
