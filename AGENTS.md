@@ -341,7 +341,8 @@ Running the game without a person at it:
 ### Readability
 
 Follow the [coding standards](CODINGSTANDARDS.md#readability) for engine
-names, plain language, PDBs and public human-authored references.
+names and plain language. See [References and source provenance](CODINGSTANDARDS.md#references-and-source-provenance)
+for guidance on PDBs, public human-authored source code and documentation.
 
 ### The game's sources
 
