@@ -18,177 +18,116 @@ and explicitly confirm your understanding of them before proceeding.
 Read [CODINGSTANDARDS.md](CODINGSTANDARDS.md) for supplementary working and
 review guidance. Those standards do not relax the isolation rules.
 
-### Applying these requirements
+Before implementation, state which rules apply to each part of the
+assignment. The stricter MCC rules take precedence for MCC work.
+Necessary integration within these rules and the agreed scope needs no
+further approval. A general feature request does not waive these rules.
 
-- The common project requirements apply to every assignment, including
-  building, testing, networking, licensing, source provenance and Git
-  conventions.
-- Before implementation, identify whether the assignment adds a general
-  feature, implements MCC compatibility, fixes existing behavior, merges
-  upstream changes or combines these activities. Briefly state which
-  isolation requirements apply.
-- General feature work must follow the general feature isolation rules.
-  MCC compatibility work must additionally follow the MCC isolation rules;
-  the general rules do not relax the stricter MCC boundaries.
-- For mixed assignments, apply the relevant rules to each affected part.
-  Classify work by what it changes, not merely by the assignment's title.
-  A general feature request does not authorize unrelated MCC compatibility
-  changes or changes to map-family boundaries.
-- When shared-engine work can affect multiple map families, inspect and
-  validate the affected Xbox, Custom Edition and MCC paths. Incidental use
-  of a shared engine service by MCC does not make all general engine work
-  MCC-specific, but existing MCC guards, ownership and cleanup must remain
-  intact.
-- These rules provide standing permission for necessary integration that
-  meets their conditions within an authorized assignment. Explain the
-  rationale and perform the required validation without requesting separate
-  approval for routine compliant changes. If a specific change conflicts
-  with an isolation rule, stop only the affected part, explain the conflict,
-  and continue independent work that remains within scope. A general
-  request to complete a feature does not itself waive an isolation rule.
+### Engine preservation and module ownership
+
+Preserve the original Xbox engine's behaviour, names, data layouts and
+compile-time limits. Before editing, read a nearby implementation and trace
+a caller to the first point where the result differs from what the game
+expects. Check the actual input and state. A failure on one map alone
+doesn't tell you which code is wrong.
+
+| What needs to change | Where it belongs |
+| --- | --- |
+| An established Xbox engine operation | The original subsystem, when a correction is justified |
+| Custom Edition compatibility | The existing `custom_edition_*` module or Custom Edition reader |
+| MCC compatibility | The existing `mcc_*` module for that operation |
+| A port feature or platform service | The module that already implements it |
+| Behaviour common to several formats | The shared implementation, after checking the affected callers |
+
+Fix the cause for all affected inputs in the responsible module. Preserve
+unrelated behaviour, including the paths used to load each map format.
+Keep format checks where the format is known. Reuse existing functions and
+interfaces wherever possible.
 
 ### General feature isolation
 
-- Preserve the established Halo 1 Xbox and Custom Edition implementations.
-  Do not replace, rename, remove, obscure or repurpose their code, scripts,
-  variables or loading paths to implement a new feature. The narrowly
-  scoped additive integration described below is allowed.
-- Keep feature logic in dedicated feature modules, extending an existing
-  feature-owned module where appropriate. Use existing engine interfaces
-  where possible. Minimal registration and wiring in build files, settings,
-  menus and declarations are allowed when necessary for the authorized
-  feature and must follow the applicable project rules. This does not
-  authorize moving feature logic into established engine implementations.
-  Keep MCC-specific compatibility logic in MCC-owned modules.
-- Optional features must preserve established behavior when disabled.
-  They must default to off or stock behavior unless the user explicitly
-  authorizes a different default. When enabled, changes must remain limited
-  to the authorized feature; unrelated behavior and map-family boundaries
-  must be preserved. Follow the Settings requirements below for features
-  that depart from the stock game's look or behavior.
-- Existing implementations may be analysed for reference. This does not
-  authorize replacing or repurposing them for new feature compatibility.
-  Follow the third-party licensing, source-provenance and Xbox SDK rules
-  in this file and the coding standards.
-- Minimal additive shared-engine hooks, declarations or extension points
-  are allowed only when strictly necessary for authorized functionality
-  that cannot be implemented through existing interfaces in feature
-  modules. Keep feature logic in feature-owned modules and shared additions
-  as small as possible. Guard feature-specific execution and state with
-  the appropriate activation conditions.
-- Handle initialization and cleanup at the feature's relevant lifecycle
-  boundaries. These may include enabling or disabling the feature, map
-  loading and unloading, failed loads, session changes and shutdown.
-  Feature state must not leak into later sessions or unaffected paths.
-- For each shared addition, explain why a feature-module-only solution is
-  insufficient, identify the affected engine paths, and mark changes to
-  `source/` with `port:` as required below. Verify established behavior
-  with the feature disabled, the intended behavior with it enabled, and
-  relevant lifecycle and map-family transitions.
-- This permission covers necessary integration, not replacing, renaming
-  or refactoring established implementations for convenience or code
-  reduction. Existing hooks are not blanket permission for broader
-  changes. Refactoring, deduplication, cleanup and line-count targets are
-  not exceptions.
-- If a feature cannot fit within these constraints, explain the specific
-  conflict and stop that part of the work. Do not proceed unless the user
-  explicitly changes the applicable constraint.
-- Report the actual validation performed and its limits. Scale checks to
-  the affected behavior without waiving required platform or networking
-  checks. A successful load or green test suite is not proof of full
-  compatibility.
+- Keep a feature's decisions, storage, limits, validation and conversions
+  together. Extend its existing module first. Add only the registration,
+  settings, menu entries and build changes the feature needs.
+- Preserve the Xbox and Custom Edition implementations. Do not replace,
+  rename, hide, remove or repurpose their code, scripts, variables or load
+  paths to support a feature. Keep original types and function signatures
+  unless the agreed change requires otherwise.
+- Optional features must preserve existing behaviour when off and default
+  to off or stock behaviour unless explicitly agreed otherwise. When on,
+  change only the requested behaviour. Follow [Settings](#settings).
+- Guard feature code and state with the conditions that enable it.
+  Initialise state on entry and clear it on failed loads, unloading,
+  disabling the feature, changing sessions and shutdown as appropriate.
+
+### Changes to shared code
+
+These rules cover both `source/` and shared port code. Before editing
+either, establish which callers rely on the current behaviour, what must
+stay the same and how to check it.
+
+- For a feature, add a call or declaration only when existing interfaces
+  cannot do the job. Keep the addition as small as possible and leave the
+  implementation in the feature module. Avoid copying a whole engine
+  routine to save one necessary call.
+- A shared fix needs evidence that the common operation itself is wrong
+  for supported inputs. Correct it in place. If the cause is uncertain,
+  resolve it before changing shared behaviour.
+- For each shared change, explain in the PR why the existing module
+  couldn't handle it alone, which callers it affects and what you checked.
+  Follow the `port:` rules in [The game's sources](#the-games-sources).
+- Existing calls into the port, refactoring, deduplication and line counts
+  never justify widening the change. If the work conflicts with these
+  rules, explain the conflict and stop that part. Continue independent
+  work. Resume only when the change meets the rules or the relevant
+  constraint has been explicitly changed by those responsible for it.
 
 ### MCC isolation
 
-- Preserve the established Halo 1 Xbox and Custom Edition implementations
-  and functionality. Do not change, rename, remove, obscure or repurpose
-  their code, scripts, variables or loading paths to implement MCC support.
-  The narrowly scoped shared-engine additions described below are allowed;
-  they must preserve the existing Xbox and Custom Edition logic and behavior.
-- MCC support must remain independently implemented in dedicated MCC
-  modules. Xbox maps use `maps`, Custom Edition maps use `custom_maps`, and
-  MCC maps and their package folders use `mcc_maps`.
-- Existing Xbox and Custom Edition code may be analysed for reference;
-  this does not authorize editing or hijacking it for MCC compatibility.
-  Do not copy proprietary MCC code or prohibited SDK material. Follow the
-  third-party licensing and source-provenance rules below and in the
-  coding standards.
-- Minimal additive shared-engine hooks, declarations or extension points
-  are allowed only when strictly necessary for authorized MCC functionality
-  that cannot be implemented through existing interfaces in MCC modules.
-  Keep MCC compatibility logic in MCC-owned modules and shared additions
-  as small as possible. Guard MCC-specific execution and state so Xbox and
-  Custom Edition retain their existing paths, behavior and limits. Handle
-  MCC discovery before loading and cleanup after unloading explicitly.
-- For each shared addition, explain why an MCC-module-only solution is
-  insufficient, identify the affected engine paths, mark source additions
-  with `port:` as required below, and verify legacy behavior and map-family
-  transitions. This permission covers necessary integration, not replacing,
-  renaming or refactoring established Xbox or Custom Edition implementations
-  for convenience or code reduction. Existing hooks are not blanket
-  permission for broader changes. See `CODINGSTANDARDS.md` for the MCC
-  boundary inventory. If a feature cannot fit within these constraints,
-  explain the specific conflict and stop that part of the work. Do not
-  proceed unless the user explicitly changes the applicable constraint.
-- The general permission below for minimal changes to `source/` does not
-  override these stricter rules for MCC work. Refactoring, deduplication,
-  cleanup and line-count targets are not exceptions.
-- Explicitly requested upstream merges and general engine fixes have their
-  own scope, as described below. They do not authorize unrelated changes
-  to Xbox or Custom Edition support or relax the rules for implementing
-  MCC compatibility.
-- Check preservation of Xbox and Custom Edition behavior as well as MCC
-  compatibility. Report the actual validation performed and its limits;
-  a successful load or green test suite is not proof of full compatibility.
+- Implement MCC support independently. Keep Xbox maps in `maps`, Custom
+  Edition maps in `custom_maps` and MCC maps and packages in `mcc_maps`.
+  Never route Xbox or Custom Edition through MCC code to load or interpret
+  their data. Keep their original paths, state, limits and behaviour.
+- Keep MCC logic in the [existing MCC modules](CODINGSTANDARDS.md#scope-and-implementation-boundaries).
+  Use the identity of the map or request being handled. Discovery can
+  precede a load, and cleanup can follow a failed load or unload. Checking
+  only the active map misses those cases.
+- Reuse shared engine services through their existing interfaces. Only a
+  strictly necessary, additive change under [Changes to shared code](#changes-to-shared-code)
+  is allowed for MCC. A bug fix, merge or cleanup gives no permission to
+  rewrite Xbox or Custom Edition code for MCC.
+- Do not copy proprietary MCC code or prohibited SDK material.
+- Verify MCC alongside the affected Xbox and Custom Edition paths. Check
+  transitions in both directions so data from one map cannot affect the next.
+  The SDK, licensing, networking and platform requirements still apply.
 
 ### Existing behavior fixes and upstream merges
 
-- Authorized fixes to existing behavior may modify the responsible
-  implementation directly; they do not require a separate feature module
-  merely because code changes are needed. Keep the fix focused, explain
-  the intended behavior change, and preserve unrelated functionality.
-  Retain the required `port:` markers for changes to `source/`.
-- MCC compatibility fixes remain subject to MCC isolation. Calling work
-  a bug fix or general engine fix does not authorize repurposing Xbox or
-  Custom Edition implementations for MCC.
-- Base the distinction between a general engine defect and an MCC
-  compatibility requirement on evidence about the existing engine contract,
-  accepted inputs and intended behavior. An MCC map exposing a failure does
-  not by itself establish either classification. Document why a proposed
-  shared fix corrects existing engine behavior rather than adapting it to
-  MCC-specific data or semantics. If the distinction remains unresolved and
-  affects whether a change is permitted, explain the uncertainty and stop
-  that part of the work.
-- For explicitly requested upstream merges, retain authoritative OpenCE
-  changes and preserve MCC and other feature integration. Do not use the
-  merge to introduce unrelated changes to Xbox or Custom Edition support.
-  Identify and validate behavior affected by conflict resolution.
-- Apply the required platform, networking and regression checks to the
-  affected paths. Report what was verified and any remaining limits.
+- Preserve original gameplay, including original bugs. Confirm any intended
+  gameplay change with the user before starting work on it. A visual fix
+  must have no effect on gameplay.
+- Distinguish a port regression from a format difference using the
+  engine's accepted inputs and expected results. If the evidence leaves
+  the scope of a shared fix uncertain, resolve that question first.
+- For requested upstream merges, retain authoritative OpenCE changes and
+  preserve MCC and other feature integration. Keep unrelated changes out.
+  Identify and verify the behaviour affected by each conflict resolution.
 
 ### Systemic fixes and content-specific exceptions
 
-- Fix the underlying engine or format behavior for the affected class of
-  inputs. A valid new map using the same semantics should benefit without
-  requiring registration by name, checksum, tag path or asset fingerprint.
-  Do not use content identity as a substitute for diagnosing a defect.
-- Establish whether the problem is an engine defect, a map-family format
-  difference, unsupported or malformed content, or a dependency on historical
-  behavior. State the intended behavior and supporting evidence before
-  choosing the implementation boundary.
-- Systemic does not mean globally identical. Correct general engine defects
-  in the responsible implementation; implement format-specific semantics
-  in the corresponding compatibility modules. Preserve the established
-  Xbox, Custom Edition and MCC boundaries, loading paths and lifecycle.
-  These requirements do not relax the isolation rules.
+- A new map using the same data should benefit without being registered
+  by name, checksum, tag path or asset fingerprint. Establish whether the
+  cause is an engine defect, a format difference, unsupported or malformed
+  content, or a dependency on historical behaviour. Fix it in the module
+  responsible and preserve the workflows used to make and share maps.
 - Prefer validated format information, authored flags, tag structure and
   usage context when selecting behavior. Do not replace a map whitelist
   with an unexplained texture-name check, dimensional threshold or pixel
   heuristic. A selector must have a demonstrated connection to the required
   semantics and checks against false matches.
-- A content-specific compatibility exception is permitted only when evidence
-  explains why the general engine or format rules cannot safely determine
-  the required behavior. Keep it narrowly scoped in the owning compatibility
+- Never patch an individual map. Allow an exception for a class of content
+  only if evidence shows why the engine or format rules cannot safely
+  determine the required behaviour. Keep it narrowly scoped in the owning compatibility
   module. Record the affected content, rationale, evidence, activation and
   cleanup, regression coverage, and what would permit its removal or why it
   remains necessary. Convenience or one successful map test is insufficient.
@@ -205,37 +144,25 @@ review guidance. Those standards do not relax the isolation rules.
   support or unrelated removal of existing compatibility behavior. Follow
   CODINGSTANDARDS.md for investigation, regression checks and reporting.
 
-### Implementation reviews and completion
+### Final review
 
-- Review design and maintainability before substantial implementation and
-  during each meaningful implementation phase. Check module boundaries,
-  interfaces, state ownership, lifecycle, testability and complexity before
-  more code depends on them. Resolve identified structural problems within
-  scope as they arise; do not defer known necessary refactoring to the end.
-- At the end of each agreed feature, change, fix or addition, perform a
-  final pass over the combined implementation before running the final
-  required regression checks. Include all code, integration, documentation
-  and tests produced or modified for the assignment, across its commits
-  and phases. Review the resulting state, consulting history where needed,
-  rather than auditing every intermediate version or only the latest diff.
-- Complete necessary simplification, refactoring and justified optimisation
-  within the authorised scope. Remove demonstrably redundant code, obsolete
-  stubs, abandoned approaches, temporary scaffolding and stale documentation
-  or tests. Preserve meaningful regression coverage, required platform stubs,
-  diagnostics, bounds checks, compatibility behavior and supporting evidence.
-  Review is mandatory; changes without a demonstrated benefit are not.
-- Follow the detailed review criteria in [CODINGSTANDARDS.md](CODINGSTANDARDS.md).
-  These reviews do not relax isolation, provenance, networking or platform
-  requirements, authorize unrelated refactoring, or permit combining Xbox,
-  Custom Edition and MCC implementations across their established boundaries.
-- Run final required checks on the resulting implementation. If validation
-  leads to further changes, review those changes and rerun affected checks
-  and required integration checks before completion. Continue testing during
-  development; the final pass is not a reason to delay earlier checks.
-- Briefly report the review outcome, improvements made or why none were
-  needed, actual validation and unresolved limitations. Scale review effort
-  to the change; documentation-only work needs document checks, not game
-  regression runs.
+Review the design before substantial work and after each meaningful change.
+Resolve problems before more code depends on them. Before the final checks,
+review the whole diff against the target branch, including tests and docs.
+
+- Does the fix address the cause in the right module? Can any shared
+  change be removed or kept inside the feature?
+- Are original names, limits and unrelated behaviour intact? Can a reader
+  follow the change from its caller and see who owns the state?
+- Has the [simplification pass](CODINGSTANDARDS.md#final-pass) been done?
+  Does the regression test exercise the real code and catch the fault?
+- Check affected callers, platforms and map formats, both with the feature
+  off and with it on. Where state survives a map, check changing maps,
+  leaving the game and returning to the menu.
+
+Run the required checks on the final result. If it changes, review and
+recheck the affected paths and their integration. Report the outcome,
+failures and gaps. Documentation-only changes need document checks.
 
 ### Project preferences
 
@@ -272,7 +199,7 @@ review guidance. Those standards do not relax the isolation rules.
 
 | Path | Contents |
 | --- | --- |
-| `source/` | The game: 466 C files of the decompilation, compiled as they are with few changes (each marked, below) |
+| `source/` | The game's decompiled C sources, compiled as they are with few changes (each marked, below) |
 | `port/linux/src/` | The platform layer the three ports share: Direct3D 8 on OpenGL (`d3d8_gl.c`), DirectSound and XInput on SDL3, files, threads, memory, sockets, settings (`port_config.c`), the mods folder (`port_mods.c`), internet play (`p2p*.c`), the dedicated server's platform side (`server_*.c`: the mode, the log, the rotation's grammar, HTTP, RCON, the master servers' publisher) and the master servers' list (`master_list.c`) |
 | `port/linux/game/` | The port's game-side code, compiled as the game's sources are: the distributed netcode (`network_*.c`), co-op, OpenCE's gametypes (`game_modes.c`, `infection.c`, `gun_game.c`), map sharing (`map_share*.c`), the menus (`menu_tags.c`, `menu_functions.c`), Custom Edition maps (`custom_edition_*.c`, `cache_file_formats.c`), the tag validator (`tag_validate.c`, `tag_schema_*.c`), mods (`mods.c`, `mod_*.c`), streamer mode's word filter (`text_filter*.c`), the dedicated server's director, commands, gametypes and status (`server_*.c`), touch, FOV and more |
 | `port/linux/include/` | The port's headers: the limits (`halo_port_limits.h`, with `HALO_PORT_NETWORK_VERSION`), capacities (`halo_port_capacity.h`), the prefix header, `halo_linux_source_fixups.h` (port functions the game's sources call) |
@@ -355,6 +282,7 @@ node --test "port/web/tests/*.test.js"                      # the web page's imp
 node port/web/tests/webrtc_native.mjs chromium firefox      # the native builds' WebRTC with browsers (Playwright)
 python -m pytest -q tools/test_dedicated_server.py          # the dedicated server with clients (needs assets/maps)
 python -m pytest -q tools/test_server_sim.py tools/test_egg.py   # the server's web page and protocol simulator, the egg
+python -m pytest -q tools/test_p2p_tunnel.py                # internet play's invite and tunnel, over IPv4 and over IPv6 alone (brokers)
 python -m pytest -q tools/test_net_compare.py               # net_compare.py's judging of logs, its copies and their processes
 python tools/net_compare.py --a build/linux/halo --b <other build> --data <game data> --swap
                                                             # two builds in one network game, in step (retail maps: local only)
@@ -412,13 +340,8 @@ Running the game without a person at it:
 
 ### Readability
 
-Before adding engine code, read a nearby implementation and one of its callers.
-Use the subsystem's vocabulary. During review, trace the change from a caller.
-A programmer new to the subsystem should be able to tell what the operation
-does, which state it changes and who owns that state. See the
-[readability guidance](CODINGSTANDARDS.md#readability) for examples and for
-using PDBs, publicly available human-authored source code and publicly
-available human-authored documentation as references.
+Follow the [coding standards](CODINGSTANDARDS.md#readability) for engine
+names, plain language, PDBs and public human-authored references.
 
 ### The game's sources
 
@@ -429,8 +352,9 @@ available human-authored documentation as references.
 - A port function the game's sources call is declared in
   `halo_linux_source_fixups.h` or included with a note naming its file
   (`#include "view_fov.h" /* port: port/linux/game/view_fov.c */`).
-- Notes such as `BUG (original, preserved for exact matching)` mark the
-  original's bugs. Fixing one is allowed; say so in a `port:` comment.
+- Preserve behaviour marked `BUG (original, preserved for exact matching)`.
+  The marker gives no permission to change gameplay. Explain any permitted
+  correction in a `port:` comment.
 
 ### The Xbox SDK
 
@@ -545,6 +469,7 @@ The decompilation's upstream, punpckhdq/halo, is AGPL 3.0 from 17 October
 | [docs/mcc_maps.md](docs/mcc_maps.md) | MCC maps: their format, installation, sharing, the implementation's layout and limits ([docs/reading](docs/reading/README.md) follows the sources) |
 | [docs/dedicated_server.md](docs/dedicated_server.md) | The dedicated server: its command line, exit codes, commands, HTTP API, RCON, events and files |
 | [docs/master_protocol.md](docs/master_protocol.md) | The master servers' protocol: publishing, the probe, the signed list |
+| [docs/steam_workshop.md](docs/steam_workshop.md) | Android's Steam Workshop screen: signing in with Steam and downloading MCC content from its depots, in the app's host |
 | [docs/mods.md](docs/mods.md) | Mods: folders of Halo PC tag files whose sounds, bitmaps, text and models play over a map's on one machine |
 | [port/assets/text_filter/README.md](port/assets/text_filter/README.md) | Streamer mode's words: Surge AI's list, the review, the allowed words |
 | [port/assets/menus/README.md](port/assets/menus/README.md) | The menu files' format and how to write them again |
